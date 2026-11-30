@@ -154,6 +154,24 @@ def make_wav():
         w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(i / 8000 * 2 * math.pi * 440))) for i in range(8000 * 3)))
     return fn
 
+FAKE_SPOTIFY = r"""
+window.__sp = window.__sp || [];
+window.onSpotifyIframeApiReady && window.onSpotifyIframeApiReady({ createController(el, opts, cb) {
+  window.__sp.push("create " + opts.uri);
+  const f = document.createElement("iframe"); f.className = "fake-spotify"; el.replaceWith(f);
+  const ls = {};
+  const c = { addListener(n, fn) { (ls[n] = ls[n] || []).push(fn); },
+    play() { window.__sp.push("play"); (ls.playback_started || []).forEach(fn => fn({ data: {} })); },
+    pause() { window.__sp.push("pause"); }, destroy() { window.__sp.push("destroy"); f.remove(); } };
+  cb(c); setTimeout(() => (ls.ready || []).forEach(fn => fn({})), 20);
+} });
+"""
+
+async def fake_spotify(route, request):
+    if "iframe-api" in request.url:
+        return await route.fulfill(status=200, content_type="application/javascript", body=FAKE_SPOTIFY)
+    return await route.abort()
+
 async def pick(pg, click, path):
     async with pg.expect_file_chooser() as fc:
         await click()
@@ -249,7 +267,7 @@ async def main():
 
         print("Logo's, profielfoto's en standaard-avatars")
         imgs = make_images()
-        for c in (ctxA, ctxB): await c.route("**/*youtube*/**", lambda r: r.abort())
+        for c in (ctxA, ctxB): await c.route("https://open.spotify.com/**", fake_spotify)
         idA = await api(A, "a.me.office")
         await A.click("#qrBtn")
         await A.locator("#pOffices .orow").nth(0).locator("button.ib").click()
@@ -291,10 +309,10 @@ async def main():
         await A.click("#portalX")
         await send(B, "Wat een KK ZOOI dit")
         check("B ziet de foto", await until(lambda: B.evaluate("!document.getElementById('egg').classList.contains('hidden') && document.getElementById('eggImg').src.startsWith('data:image/jpeg')")))
-        check("B speelt Cheerio af via YouTube", await until(lambda: B.evaluate("(document.querySelector('#eggPlayer iframe') || {}).src && document.querySelector('#eggPlayer iframe').src.includes('2V2hojY06xY')")))
+        check("B start Cheerio via de Spotify-speler", await until(lambda: B.evaluate("(window.__sp || []).includes('create spotify:track:3L9mOOGtByXTKSQOyyko9o') && window.__sp.includes('play')")))
         check("A krijgt de easter egg ook bij ontvangst", await until(lambda: A.evaluate("!document.getElementById('egg').classList.contains('hidden')")))
         await B.click("#egg"); await B.click("#eggStop")
-        check("stoppen haalt de speler weg", await B.evaluate("!document.querySelector('#eggPlayer iframe') && document.getElementById('eggMusic').classList.contains('hidden')"))
+        check("stoppen haalt de speler weg", await B.evaluate("!document.querySelector('#eggPlayer iframe') && document.getElementById('eggMusic').classList.contains('hidden') && window.__sp.includes('destroy')"))
         await A.evaluate("document.getElementById('egg').click(); document.getElementById('eggStop').click()")
         await A.click("#qrBtn"); await A.uncheck("#pEgg"); await A.click("#portalX")
         await until(lambda: api(B, "a.cfg && a.cfg.egg === false"))
@@ -308,7 +326,8 @@ async def main():
         check("eigen muziekbestand opgeslagen op dit apparaat", await until(lambda: _in(B, "#songInfo", "cheerio-test.wav")))
         await B.click("#setX")
         await send(B, "kk zooi met eigen muziek")
-        check("met eigen bestand: speelt zonder YouTube", await until(lambda: B.evaluate("!!document.querySelector('#eggPlayer audio') && !document.querySelector('#eggPlayer iframe')")))
+        await B.evaluate("window.__sp = []")
+        check("met eigen bestand: speelt zonder Spotify", await until(lambda: B.evaluate("!!document.querySelector('#eggPlayer audio') && !document.querySelector('#eggPlayer iframe') && !window.__sp.length")))
         check("het eigen bestand speelt echt af", await until(lambda: B.evaluate("(() => { const a = document.querySelector('#eggPlayer audio'); return !!a && !a.paused && a.currentTime > 0; })()"), 8))
         await B.click("#egg"); await B.click("#eggStop")
         await B.reload()
@@ -414,13 +433,13 @@ async def main():
         print("Voorbeeldversie (demo)")
         ctxX, X = await device(browser, ntfy, "demo", mock=False)
         real = []
-        X.on("request", lambda r: real.append(r.url) if ("ntfy.sh" in r.url or "youtube" in r.url) else None)
+        X.on("request", lambda r: real.append(r.url) if ("ntfy.sh" in r.url or "spotify" in r.url) else None)
         await X.goto(BASE + "demo.html")
         check("demo toont het voorbeeldgesprek", await has_text(X, "Hallo overkant", 10))
         check("demo doet geen verzoeken naar buiten", not real, ", ".join(real[:3]))
         check("demo toont het eigen bericht van Mustafa", await has_text(X, "Zin in koffie"))
         await send(X, "kk zooi")
-        check("demo toont de easter egg zonder YouTube", await until(lambda: X.evaluate("!document.getElementById('egg').classList.contains('hidden') && !document.querySelector('#eggPlayer iframe') && !!document.querySelector('#eggPlayer .demo')")))
+        check("demo toont de easter egg zonder Spotify", await until(lambda: X.evaluate("!document.getElementById('egg').classList.contains('hidden') && !document.querySelector('#eggPlayer iframe') && !!document.querySelector('#eggPlayer .demo')")))
         check("zonder foto krijgt Mustafa een knop om hem te kiezen", await X.is_visible("#eggSet"))
         await X.click("#egg"); await X.click("#eggStop")
         await X.click("#qrBtn")

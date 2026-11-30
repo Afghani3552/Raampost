@@ -55,7 +55,7 @@ De build stopt met een fout als een CSS-klasse van het ene onderdeel per ongeluk
 
 ## Easter egg
 
-Typ "kk zooi" in de chat: de foto die Mustafa in het portaal koos verschijnt met confetti, en Cheerio van Justen de Wildt speelt in een klein YouTube-venster (stoppen kan met het kruisje). Wie het bericht live binnenkrijgt, ziet het ook. De foto staat niet in deze repository: hij gaat alleen versleuteld rond in het gesprek. Aan of uit zetten kan in het portaal.
+Typ "kk zooi" in de chat: de foto die Mustafa in het portaal koos verschijnt met confetti, en een fragment van maximaal 30 seconden van Cheerio van Justen de Wildt speelt via de Spotify-speler (stoppen kan met het kruisje). Wie in Gegevens een eigen mp3 of mp4 kiest, hoort op dat apparaat dat bestand in plaats van Spotify; het bestand blijft op het apparaat. Wie het bericht live binnenkrijgt, ziet het ook. De foto staat niet in deze repository: hij gaat alleen versleuteld rond in het gesprek. Aan of uit zetten kan in het portaal.
 
 ## Verhuizen naar een eigen adres (zonder je naam erin)
 

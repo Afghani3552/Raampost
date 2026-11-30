@@ -1,9 +1,10 @@
 /* ---------- easter egg: "kk zooi" ---------- */
 /* Wie "kk zooi" typt (of zo'n bericht live binnenkrijgt), ziet de foto die de beheerder koos, met
-   confetti. Cheerio van Justen de Wildt speelt via de gewone YouTube-speler in een klein venster dat
-   zichtbaar blijft tot het nummer klaar is of je op stoppen tikt. */
-const EGG_VIDEO = "2V2hojY06xY";
-const eggText = s => " " + String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
+   confetti. Daarbij speelt een fragment van Cheerio van Justen de Wildt (max. 30 seconden) via de
+   Spotify-speler. Heeft dit apparaat een eigen muziekbestand, dan speelt dat in plaats daarvan. */
+const EGG_TRACK = "3L9mOOGtByXTKSQOyyko9o";      // Cheerio, Justen de Wildt (Spotify)
+const EGG_MAX_MS = 30e3;
+const eggText = s => " " + String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
 const isEgg = s => / kk ?zooi /.test(eggText(s));
 function maybeEgg(text) { if (room && !(cfg && cfg.egg === false) && isEgg(text)) playEgg(); }
 let eggHideTimer = 0, eggMusicTimer = 0, fxRun = 0;
@@ -13,7 +14,6 @@ function playEgg() {
   else { $("eggImg").removeAttribute("src"); pic.classList.add("noimg"); }
   /* nog geen foto gekozen? Mustafa kan hem hier meteen instellen */
   $("eggSet").classList.toggle("hidden", !!url || !canPortal());
-  box.classList.toggle("song", !!(eggSong && eggSong.blob));
   box.classList.remove("hidden");
   pic.style.animation = "none"; void pic.offsetWidth; pic.style.animation = "";
   confetti();
@@ -27,35 +27,65 @@ $("eggSet").onclick = e => {
   chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(ok => { if (ok) playEgg(); });
 };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("egg").classList.contains("hidden")) hideEgg(); });
+let spApi = null, spLoading = false, spWaiters = [], spCtrl = null, musicRun = 0;
+/* De Spotify iFrame API wordt pas geladen als de easter egg voor het eerst afgaat. */
+function spotifyApi() {
+  if (spApi) return Promise.resolve(spApi);
+  return new Promise(res => {
+    spWaiters.push(res);
+    if (spLoading) return;
+    spLoading = true;
+    window.onSpotifyIframeApiReady = api => { spApi = api; spWaiters.splice(0).forEach(f => f(api)); };
+    const s = document.createElement("script");
+    s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true;
+    s.onerror = () => { spLoading = false; spWaiters.splice(0).forEach(f => f(null)); };
+    document.head.append(s);
+    setTimeout(() => { if (!spApi) spWaiters.splice(0).forEach(f => f(null)); }, 8000);
+  });
+}
 function startMusic() {
   const box = $("eggMusic"), pl = $("eggPlayer");
   box.classList.remove("hidden");
   if (eggSong && eggSong.blob) {
-    /* eigen bestand van dit apparaat: geen YouTube, geen reclame */
+    /* eigen bestand van dit apparaat */
     let a = pl.querySelector("audio");
     if (!a) { a = document.createElement("audio"); a.controls = true; a.preload = "auto"; a.src = URL.createObjectURL(eggSong.blob); a.onended = stopMusic; pl.replaceChildren(a); }
     if (a.paused) a.play().catch(() => {});   // geblokkeerd? dan staat de afspeelknop klaar
     clearTimeout(eggMusicTimer);
     return;
   }
-  if (DEMO) { if (!pl.firstChild) pl.append(el("div", "demo", "Op de echte site speelt hier Cheerio van Justen de Wildt, via YouTube.")); }
-  else if (!pl.querySelector("iframe")) {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/" + EGG_VIDEO + "?autoplay=1&playsinline=1&rel=0";
-    f.allow = "autoplay; encrypted-media; picture-in-picture";
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    f.title = "Cheerio, Justen de Wildt";
-    pl.append(f);
-  }
-  clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 4 * 60e3);
+  if (DEMO) { if (!pl.firstChild) pl.append(el("div", "demo", "Op de echte site speelt hier een fragment van Cheerio van Justen de Wildt, via Spotify.")); return; }
+  if (spCtrl || pl.querySelector(".sp")) return;            // speelt al
+  const run = ++musicRun, wrap = el("div", "sp"), holder = el("div");
+  wrap.append(holder); pl.replaceChildren(wrap);
+  clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 90e3);   // nooit afgespeeld? dan na 1,5 minuut weg
+  spotifyApi().then(api => {
+    if (run !== musicRun) return;
+    if (!api) {
+      /* API niet bereikbaar: gewone Spotify-speler, starten met de afspeelknop */
+      const f = document.createElement("iframe");
+      f.src = "https://open.spotify.com/embed/track/" + EGG_TRACK;
+      f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"; f.loading = "eager"; f.title = "Cheerio, Justen de Wildt";
+      wrap.replaceChildren(f);
+      return;
+    }
+    api.createController(holder, { uri: "spotify:track:" + EGG_TRACK, width: "100%", height: 80 }, c => {
+      if (run !== musicRun) { try { c.destroy(); } catch (e) {} return; }
+      spCtrl = c;
+      c.addListener("ready", () => { if (run === musicRun) c.play(); });
+      /* maximaal 30 seconden, ook als het hele nummer zou spelen */
+      c.addListener("playback_started", () => { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, EGG_MAX_MS + 500); });
+      c.addListener("playback_update", e => { const d = e && e.data; if (d && d.duration && !d.isPaused && d.position >= d.duration - 250) { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 800); } });
+    });
+  });
 }
 function stopMusic() {
-  clearTimeout(eggMusicTimer);
+  clearTimeout(eggMusicTimer); musicRun++;
+  if (spCtrl) { try { spCtrl.pause(); spCtrl.destroy(); } catch (e) {} spCtrl = null; }
   const a = $("eggPlayer").querySelector("audio");
   if (a) { a.pause(); URL.revokeObjectURL(a.src); }
   $("eggPlayer").replaceChildren(); $("eggMusic").classList.add("hidden");
 }
-
 /* ---------- eigen muziekbestand ---------- */
 /* Het bestand blijft alleen op dit apparaat (IndexedDB). Het wordt nooit verstuurd of gepubliceerd. */
 let eggSong = null, idbP = null;
@@ -77,8 +107,8 @@ function fillSong() {
   if (!$("songInfo")) return;
   $("songWrap").classList.toggle("hidden", !!(cfg && cfg.egg === false));
   $("songInfo").textContent = eggSong && eggSong.blob
-    ? "Eigen bestand: " + eggSong.name + " (" + mb(eggSong.size) + "). Speelt zonder reclame. Het bestand blijft op dit apparaat en wordt niet gedeeld."
-    : "Cheerio speelt nu via YouTube, soms met reclame vooraf. Kies je eigen mp3- of mp4-bestand om het zonder reclame af te spelen. Het bestand blijft op dit apparaat en wordt niet gedeeld.";
+    ? "Eigen bestand: " + eggSong.name + " (" + mb(eggSong.size) + "). Speelt in plaats van Spotify. Het bestand blijft op dit apparaat en wordt niet gedeeld."
+    : "Nu speelt een fragment van 30 seconden via Spotify. Wil je op dit apparaat het hele nummer, kies dan je eigen mp3- of mp4-bestand. Het bestand blijft op dit apparaat en wordt niet gedeeld.";
   $("songDel").classList.toggle("hidden", !(eggSong && eggSong.blob));
 }
 $("songPick").onclick = async () => {
