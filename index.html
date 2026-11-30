@@ -1902,7 +1902,7 @@ function helpContent() {
   step(2, "‘Mat in 2’ betekent: jij doet 2 zetten.", "Na jouw tweede zet moet de koning mat staan. Tussendoor doet de tegenstander een zet; dat doet de app voor je. Van maandag tot en met donderdag is het mat in 2, van vrijdag tot en met zondag mat in 3.");
   step(3, "Jij speelt met de kleur die onderaan staat.", "Boven het bord zie je of je met wit of zwart speelt. De laatste zet van de tegenstander is geel gekleurd.");
   step(4, "Zo zet je een stuk.", "Tik op een stuk: de bolletjes laten zien waar het naartoe mag. Tik daarna op een bolletje. Slepen mag ook.");
-  step(5, "Een foute zet kost 20 punten.", "Het stuk schuift dan terug en je mag het opnieuw proberen. Na 3 foute zetten is de puzzel voorbij.");
+  step(5, "Een foute zet kost 20 punten.", "Het stuk schuift dan terug en je mag het opnieuw proberen, zo vaak als je wilt. Los je de puzzel op, dan krijg je altijd minstens 10 punten.");
   step(6, "Vast? Gebruik een hint.", "De eerste hint laat zien welk stuk je moet zetten, de tweede ook waar het naartoe moet. Elke hint kost 10 punten.");
   f.append(ol);
   const pcs = el("div", "tipbox"); pcs.append(el("b", null, "Hoe lopen de stukken?"));
@@ -1914,7 +1914,7 @@ function helpContent() {
   const ul = el("ul"); ["Kijk eerst naar zetten die schaak geven.", "Durf iets weg te geven: een offer is vaak juist de oplossing.", "Kijk naar welke vakjes de koning nog kan vluchten, en sluit ze af.", "Er is precies één goede zet. Alleen bij je laatste zet telt elke zet die mat geeft."].forEach(t => ul.append(el("li", null, t)));
   tips.append(ul); f.append(tips);
   const pts = el("div", "tipbox"); pts.append(el("b", null, "Punten"));
-  const ul2 = el("ul"); ["Binnen 45 seconden opgelost: 100 punten. Daarna gaat er elke 5 seconden 1 punt af (je krijgt er altijd minstens 10 als je hem oplost).", "Een hint kost 10 punten, een foute zet 20.", "Je mag één keer per dag spelen. Ga je weg uit de puzzel, dan stopt de tijd."].forEach(t => ul2.append(el("li", null, t)));
+  const ul2 = el("ul"); ["Binnen 45 seconden opgelost: 100 punten. Daarna gaat er elke 5 seconden 1 punt af (je krijgt er altijd minstens 10 als je hem oplost).", "Een hint kost 10 punten, een foute zet 20. Je mag zo vaak opnieuw proberen als je wilt.", "Je mag één keer per dag spelen. Ga je weg uit de puzzel, dan stopt de tijd."].forEach(t => ul2.append(el("li", null, t)));
   pts.append(ul2); f.append(pts);
   f.append(el("p", "credits", "Puzzels uit de openbare puzzeldatabase van Lichess (CC0). Schaakstukken: Cburnett en Rfc1394 via Wikimedia Commons (CC BY-SA 3.0), aangepast door shaack (cm-chessboard)."));
   return f;
@@ -2057,13 +2057,11 @@ function playerMove(from, to) {
   } else {
     gs.fouten++; saveGame(); gBusy = true;
     gBoard.setWrong(to); gBoard.render(mv);
-    const left = 3 - gs.fouten;
-    setMsg(left > 0 ? "Dat is niet de goede zet (−20 punten). Nog " + left + (left === 1 ? " poging." : " pogingen.") : "Helaas, 3 foute zetten.", "err");
+    setMsg("Dat is niet de goede zet (−20 punten). Probeer het nog eens." + (gs.fouten >= 2 && gs.hints < 3 ? " Een hint kan helpen." : ""), "err");
     setTimeout(() => {
       gCh.undo(); gBoard.setWrong(null);
       gBoard.setLast(uci(gs.ply === 0 ? gPuzzle.moves[0] : gPuzzle.moves[gs.ply]));
       gBoard.render(); gBusy = false;
-      if (gs.fouten >= 3) finish(false);
     }, 850);
   }
 }
