@@ -162,7 +162,7 @@ window.onSpotifyIframeApiReady && window.onSpotifyIframeApiReady({ createControl
   const ls = {};
   const c = { addListener(n, fn) { (ls[n] = ls[n] || []).push(fn); },
     play() { window.__sp.push("play"); (ls.playback_started || []).forEach(fn => fn({ data: {} })); },
-    pause() { window.__sp.push("pause"); }, destroy() { window.__sp.push("destroy"); f.remove(); } };
+    seek(x) { window.__sp.push("seek " + x); }, pause() { window.__sp.push("pause"); }, destroy() { window.__sp.push("destroy"); f.remove(); } };
   cb(c); setTimeout(() => (ls.ready || []).forEach(fn => fn({})), 20);
 } });
 """
@@ -309,7 +309,7 @@ async def main():
         await A.click("#portalX")
         await send(B, "Wat een KK ZOOI dit")
         check("B ziet de foto", await until(lambda: B.evaluate("!document.getElementById('egg').classList.contains('hidden') && document.getElementById('eggImg').src.startsWith('data:image/jpeg')")))
-        check("B start Cheerio via de Spotify-speler", await until(lambda: B.evaluate("(window.__sp || []).includes('create spotify:track:3L9mOOGtByXTKSQOyyko9o') && window.__sp.includes('play')")))
+        check("B start Cheerio via de Spotify-speler", await until(lambda: B.evaluate("(window.__sp || []).includes('create spotify:track:3L9mOOGtByXTKSQOyyko9o') && window.__sp.includes('play') && window.__sp.includes('seek 3')")))
         check("A krijgt de easter egg ook bij ontvangst", await until(lambda: A.evaluate("!document.getElementById('egg').classList.contains('hidden')")))
         await B.click("#egg"); await B.click("#eggStop")
         check("stoppen haalt de speler weg", await B.evaluate("!document.querySelector('#eggPlayer iframe') && document.getElementById('eggMusic').classList.contains('hidden') && window.__sp.includes('destroy')"))

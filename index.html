@@ -739,7 +739,7 @@ var ChessLib=(()=>{var ue=Object.defineProperty;var ts=Object.getOwnPropertyDesc
 /* ---------- configuratie ---------- */
 const SERVER = "https://ntfy.sh";
 const DEMO = false;
-const APP_VERSION = "vedac5fc4";
+const APP_VERSION = "v31c0c846";
 /* V1: zodra de app op een eigen adres staat (bijv. https://raampost.pages.dev/), vul je dat hier in.
    Oude adressen sturen bezoekers dan door, inclusief hun kantoor- en beheersleutel. */
 const CANONICAL_URL = "";
@@ -2227,7 +2227,7 @@ const vastName = () => { const p = cfg && cfg.vastFor ? knownPeople().get(cfg.va
    confetti. Daarbij speelt een fragment van Cheerio van Justen de Wildt (max. 30 seconden) via de
    Spotify-speler. Heeft dit apparaat een eigen muziekbestand, dan speelt dat in plaats daarvan. */
 const EGG_TRACK = "3L9mOOGtByXTKSQOyyko9o";      // Cheerio, Justen de Wildt (Spotify)
-const EGG_MAX_MS = 30e3;
+const EGG_MAX_MS = 30e3, EGG_START_S = 3;
 const eggText = s => " " + String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
 const isEgg = s => / kk ?zooi /.test(eggText(s));
 function maybeEgg(text) { if (room && !(cfg && cfg.egg === false) && isEgg(text)) playEgg(); }
@@ -2298,7 +2298,12 @@ function startMusic() {
       spCtrl = c;
       c.addListener("ready", () => { if (run === musicRun) c.play(); });
       /* maximaal 30 seconden, ook als het hele nummer zou spelen */
-      c.addListener("playback_started", () => { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, EGG_MAX_MS + 500); });
+      /* 3 seconden later beginnen, zodat het fragment meteen bij het refrein zit */
+      let skipped = false;
+      c.addListener("playback_started", () => {
+        if (!skipped) { skipped = true; try { c.seek(EGG_START_S); } catch (e) {} }
+        clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, EGG_MAX_MS + 500);
+      });
       c.addListener("playback_update", e => { const d = e && e.data; if (d && d.duration && !d.isPaused && d.position >= d.duration - 250) { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 800); } });
     });
   });
