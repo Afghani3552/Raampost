@@ -256,7 +256,7 @@ textarea:disabled{cursor:not-allowed}
 .daily{flex:none;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg);text-align:left;color:var(--fg)}
 .daily:hover{background:var(--hover)}
 .dic{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;flex:none}
-.dic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dic svg{width:20px;height:20px;color:#fff}
 .dtx{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .dtx b{font-size:13px;font-weight:600;line-height:1.3}
 .dtx span{font-size:12px;color:var(--mut);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -266,22 +266,15 @@ textarea:disabled{cursor:not-allowed}
 .gbody{padding:16px 16px 20px}
 .gcenter{text-align:center}
 .gmark{width:64px;height:64px;border-radius:18px;background:var(--grad);display:grid;place-items:center;margin:4px auto 12px}
-.gmark svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gmark svg{width:36px;height:36px;color:#fff}
 .gdate{font-size:12px;color:var(--mut)}
 .gh{margin:2px 0 6px;font-size:22px;font-weight:700;letter-spacing:-.01em}
-.gex{display:inline-flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-.gex .rc{font-size:13px;font-weight:700;min-width:28px;text-align:right}
-.gex .cells{display:grid;grid-template-columns:repeat(6,22px);gap:4px}
-.gex .cell{width:22px;height:22px;border-radius:5px;aspect-ratio:auto}
-.gexcap{font-size:12px;color:var(--mut);margin:4px 0 0}
-.grules{list-style:none;padding:0;margin:16px 0 0;text-align:left;display:flex;flex-direction:column;gap:10px}
-.grules li{display:flex;gap:10px;font-size:14px;line-height:1.4}
-.grules li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--other);display:grid;place-items:center;font-size:11px;font-weight:700;font-style:normal;color:var(--mut);margin-top:-1px}
 .gbtns{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .gbody input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--fg)}
 .gbody input[type=text]:focus{outline:none;border-color:var(--mut)}
 .gbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.gclock{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:72px}
+.gclock{flex:1;display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:72px}
+.ghelp b{color:var(--fg);font-weight:600}
 .gclock .ico{width:18px;height:18px;color:var(--mut)}
 .gprog{flex:1;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gacts{display:flex;gap:6px;flex:none}
@@ -291,13 +284,14 @@ textarea:disabled{cursor:not-allowed}
 .rcl{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:13px;font-weight:700;padding-right:4px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:20px}
 .ccl.ok,.rcl.ok{color:var(--mut);opacity:.5}
 .cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:7px;background:var(--other);cursor:pointer;transition:background .12s,box-shadow .12s,transform .08s}
-.cell.on{background:linear-gradient(160deg,#a033ff,#0a7cff);box-shadow:0 3px 12px rgba(80,70,255,.35)}
-.cell.x::before,.cell.x::after{content:"";position:absolute;left:28%;right:28%;top:calc(50% - 1px);height:2px;border-radius:2px;background:var(--mut);transform:rotate(45deg)}
-.cell.x::after{transform:rotate(-45deg)}
+.cell.dog{background:#fde8cc}
+.cell.cat{background:#e7e5f5}
+.cell .pet{position:absolute;left:8%;top:8%;width:84%;height:84%;pointer-events:none}
 .cell.hinted{box-shadow:inset 0 0 0 2px var(--blue)}
-.cell.on.hinted{box-shadow:inset 0 0 0 2px #fff,0 3px 12px rgba(80,70,255,.35)}
+@media (prefers-color-scheme:dark){.cell.dog{background:#5b4429}.cell.cat{background:#3b3953}}
+@media (prefers-reduced-motion:no-preference){.cell.placed .pet{animation:petin .22s cubic-bezier(.2,.9,.3,1.3)}@keyframes petin{from{transform:scale(.4);opacity:0}}}
 .cell:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-@media (prefers-reduced-motion:no-preference){.board.solved .cell.on{animation:glow .9s ease-out both;animation-delay:calc(var(--i) * 18ms)}@keyframes glow{0%{filter:brightness(1)}40%{filter:brightness(1.6) saturate(1.2);transform:scale(1.06)}100%{filter:brightness(1);transform:scale(1)}}}
+@media (prefers-reduced-motion:no-preference){.board.solved .cell.dog{animation:glow .9s ease-out both;animation-delay:calc(var(--i) * 18ms)}@keyframes glow{0%{filter:brightness(1)}40%{filter:brightness(1.6) saturate(1.2);transform:scale(1.06)}100%{filter:brightness(1);transform:scale(1)}}}
 .gpause{position:absolute;inset:0;border-radius:16px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
 .gpause b{font-size:17px}
 .gpause span{font-size:13px;color:var(--mut)}
@@ -310,9 +304,46 @@ textarea:disabled{cursor:not-allowed}
 .gstats span{font-size:13px;background:var(--other);border-radius:99px;padding:5px 12px;font-weight:600}
 .grank{margin:14px 0 0;font-size:15px}
 .grank b{font-weight:700}
-.minib{display:grid;grid-template-columns:repeat(6,16px);gap:3px;justify-content:center;margin:18px 0 0}
-.minib i{width:16px;height:16px;border-radius:4px;background:var(--other)}
-.minib i.on{background:linear-gradient(160deg,#a033ff,#0a7cff)}
+.minib{display:grid;grid-template-columns:repeat(6,22px);gap:3px;justify-content:center;margin:6px 0 0}
+.minib .pet{width:22px;height:22px;display:block}
+.minib .pet.cat{opacity:.4}
+.gdate.sol{margin-top:18px}
+.board.small{max-width:240px;margin:0 auto;gap:8px}
+.board.small .ccl,.board.small .rcl{font-size:16px}
+.facade.small{width:min(100%,300px)}
+.gsec{font-size:17px;font-weight:700;margin:26px 0 0;text-align:left}
+.howto{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:20px;text-align:left}
+.howto li{display:flex;gap:12px}
+.howto .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.howto .txt{flex:1;min-width:0}
+.howto .txt>b{display:block;font-size:15px;line-height:1.4;margin-top:3px}
+.howto .txt>p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mut)}
+.ex{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px}
+.exrow{display:flex;align-items:center;gap:8px}
+.exrow .rc{font-weight:700;font-size:14px;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.excells{display:flex;gap:4px}
+.excells.vert{flex-direction:column}
+.excells .cell{width:30px;height:30px;border-radius:7px;flex:none;cursor:default}
+.verdict{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.verdict.ok{background:rgba(22,163,74,.13);color:#15803d}
+.verdict.no{background:rgba(237,73,86,.13);color:var(--red)}
+@media (prefers-color-scheme:dark){.verdict.ok{color:#4ade80}}
+.exnote{flex-basis:100%;font-size:12px;color:var(--mut);padding-left:36px}
+.excol{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px}
+.excol .ccl{padding-bottom:2px}
+.pair2,.cycle{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.petcard{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.petcard .excells .cell{width:44px;height:44px;border-radius:10px}
+.cycle .petcard .excells .cell{width:36px;height:36px;border-radius:8px}
+.arrow{color:var(--mut);font-size:16px;margin-bottom:18px}
+.tipbox{margin-top:18px;border-radius:12px;background:var(--other);padding:12px 14px;text-align:left;font-size:14px;line-height:1.5}
+.tipbox>b{display:block;margin-bottom:4px;font-size:14px}
+.tipbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tipbox p{margin:0}
+.ptip{margin-top:14px}
+.pdone{margin-top:16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.pdone b{font-size:18px}
+.pdone span{font-size:14px;color:var(--mut);margin-bottom:6px}
 .seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--other);border-radius:10px;padding:3px;margin-bottom:12px}
 .seg button{min-height:34px;border-radius:8px;font-weight:600;font-size:13px;color:var(--mut)}
 .seg button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -346,6 +377,36 @@ textarea:disabled{cursor:not-allowed}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="pet-dog" viewBox="0 0 64 64">
+    <ellipse cx="14.5" cy="30" rx="8" ry="15" fill="#8a5a2b" transform="rotate(16 14.5 30)"/>
+    <ellipse cx="49.5" cy="30" rx="8" ry="15" fill="#8a5a2b" transform="rotate(-16 49.5 30)"/>
+    <ellipse cx="32" cy="33" rx="18.5" ry="19.5" fill="#e3ab6c"/>
+    <path d="M32 14c-3.5 0-6 2.6-6 6.5 0 3 2.4 4.6 6 4.6s6-1.6 6-4.6c0-3.9-2.5-6.5-6-6.5z" fill="#f3d2a6"/>
+    <ellipse cx="32" cy="43" rx="11.5" ry="8.5" fill="#f6dcb8"/>
+    <circle cx="24.6" cy="30.5" r="3.1" fill="#2b1d12"/><circle cx="25.6" cy="29.4" r="1" fill="#fff"/>
+    <circle cx="39.4" cy="30.5" r="3.1" fill="#2b1d12"/><circle cx="40.4" cy="29.4" r="1" fill="#fff"/>
+    <ellipse cx="32" cy="38.6" rx="4.4" ry="3.2" fill="#2b1d12"/>
+    <path d="M32 41.6v2.6M32 44.2c-1.8 2-4.2 2.1-5.6.7M32 44.2c1.8 2 4.2 2.1 5.6.7" stroke="#2b1d12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M30 45.6h4v2.4a2 2 0 0 1-4 0z" fill="#ec7d8c"/>
+  </symbol>
+  <symbol id="pet-cat" viewBox="0 0 64 64">
+    <path d="M12.5 31L14.5 9.5 29 19.5z" fill="#8f96aa"/>
+    <path d="M51.5 31L49.5 9.5 35 19.5z" fill="#8f96aa"/>
+    <path d="M16.6 25.5l1-10.5 7.4 5.4z" fill="#f1b4c0"/>
+    <path d="M47.4 25.5l-1-10.5-7.4 5.4z" fill="#f1b4c0"/>
+    <ellipse cx="32" cy="35.5" rx="19.5" ry="17.5" fill="#a6adbf"/>
+    <ellipse cx="32" cy="42.5" rx="9" ry="6.5" fill="#eceef3"/>
+    <ellipse cx="24.4" cy="32.5" rx="2.6" ry="3.6" fill="#22252d"/><circle cx="25.2" cy="31.3" r=".9" fill="#fff"/>
+    <ellipse cx="39.6" cy="32.5" rx="2.6" ry="3.6" fill="#22252d"/><circle cx="40.4" cy="31.3" r=".9" fill="#fff"/>
+    <path d="M29.8 38.6h4.4L32 41.2z" fill="#e8899a"/>
+    <path d="M32 41.2v1.6M32 42.8c-1.3 1.5-3.2 1.6-4.2.5M32 42.8c1.3 1.5 3.2 1.6 4.2.5" stroke="#22252d" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M22.5 40.5l-10.5-2M22.5 43.5l-10.5 1.2M41.5 40.5l10.5-2M41.5 43.5l10.5 1.2" stroke="#5f6577" stroke-width="1.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-paw" viewBox="0 0 24 24">
+    <g fill="currentColor"><ellipse cx="5.6" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-18 5.6 10.6)"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(-6 9.6 6.4)"/><ellipse cx="14.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(6 14.6 6.4)"/><ellipse cx="18.6" cy="10.6" rx="2.1" ry="2.7" transform="rotate(18 18.6 10.6)"/><path d="M12.1 11.4c-3.2 0-6.5 4.5-6.5 7 0 1.7 1.4 2.5 3 2.5 1.4 0 2.3-.7 3.5-.7s2.1.7 3.5.7c1.6 0 3-.8 3-2.5 0-2.5-3.3-7-6.5-7z"/></g>
+  </symbol>
+</svg>
 
 <!-- Welcome / create -->
 <section class="welcome hidden" id="welcome">
@@ -375,7 +436,7 @@ textarea:disabled{cursor:not-allowed}
     <button class="ib" id="setBtn" type="button" title="Gegevens" aria-label="Gegevens"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
   </div>
 </header>
-<button class="daily hidden" id="daily" type="button"><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/></svg></span><span class="dtx"><b>Dagelijkse uitdaging</b><span id="dSub">Puzzel van vandaag</span></span><span class="dgo" id="dGo">Speel</span></button>
+<button class="daily hidden" id="daily" type="button"><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-paw"/></svg></span><span class="dtx"><b>Dagelijkse uitdaging</b><span id="dSub">Puzzel van vandaag</span></span><span class="dgo" id="dGo">Speel</span></button>
 <main class="hidden" id="main"><div id="list" aria-live="polite"></div><button class="jump hidden" id="jump" type="button">Nieuw bericht &darr;</button></main>
 <footer class="cmp hidden" id="cmp">
   <div class="cmp-in">
@@ -1320,8 +1381,8 @@ function lineSolve(rc, cc) {
 /* Game registry: add new daily game types here. Each game: id, title, intro(), generate(rng). */
 const GAMES = {
   ramen: {
-    id: "ramen", title: "Verlichte ramen",
-    lead: "Welke ramen branden er? De getallen bij elke verdieping en kolom vertellen hoeveel ramen er naast elkaar aan zijn.",
+    id: "ramen", title: "Hond of kat?",
+    lead: "Achter elk raam woont een hond of een kat. Kun jij uitzoeken waar de honden wonen?",
     generate(rng) {
       for (let a = 0; a < 600; a++) {
         const dens = 0.48 + rng() * 0.17;
@@ -1344,7 +1405,7 @@ async function dailyPuzzle(d) {
   if (puzzleCache.has(d)) return puzzleCache.get(d);
   const h = await sha("raampost3/puzzle/" + room.key + "/" + d);
   const game = GAMES[GAME_ORDER[dayNumber(d) % GAME_ORDER.length]];
-  const p = { d, pz: b64u.to(h.slice(0, 9)), g: game.id, game, ...game.generate(mulberry32(((h[12] << 24) | (h[13] << 16) | (h[14] << 8) | h[15]) >>> 0)) };
+  const p = { d, pz: b64u.to(h.slice(0, 9)), g: game.id, game, n: GN, ...game.generate(mulberry32(((h[12] << 24) | (h[13] << 16) | (h[14] << 8) | h[15]) >>> 0)) };
   puzzleCache.set(d, p);
   return p;
 }
@@ -1413,9 +1474,10 @@ const playedToday = () => { const d = dayKey(); return !!myScore(d) || !!(gs && 
 const playingToday = () => !!(gs && gs.d === dayKey() && gs.status === "playing");
 
 /* ---------- daily challenge: strip in chat ---------- */
-const I_FACADE = "M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1";
 const I_TROPHY = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3";
 const I_CLOCK = "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z";
+function useSvg(id, cls, vb) { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", cls); s.setAttribute("viewBox", vb || "0 0 64 64"); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS(NS, "use"); u.setAttribute("href", "#" + id); s.append(u); return s; }
+const petSvg = (kind, cls) => useSvg("pet-" + kind, (cls || "pet") + " " + kind);
 function renderDaily() {
   if (!room) return;
   const d = dayKey(), st = standings(d), lead = st.offs[0];
@@ -1424,14 +1486,14 @@ function renderDaily() {
   let sub, go, grey = false;
   if (mine) { const r = st.players.find(x => x.p === playerId); sub = "Jij: " + (mine.st === "gaveup" ? "opgegeven" : mine.s + " punten" + (r ? ", #" + r.rank : "")) + " · " + leadTxt; go = "Ranglijst"; grey = true; }
   else if (playingToday()) { sub = "Je puzzel staat op pauze (" + fmtClock(gs.ms) + ")"; go = "Verder"; }
-  else { sub = lead ? "🏆 " + leadTxt : "Puzzel van vandaag · " + leadTxt; go = "Speel"; }
+  else { sub = lead ? "🏆 " + leadTxt : "Hond of kat? · " + leadTxt; go = "Speel"; }
   $("dSub").textContent = sub; $("dGo").textContent = go; $("dGo").classList.toggle("grey", grey);
 }
 $("daily").onclick = () => openGame();
 setInterval(() => { if (room) renderDaily(); }, 60e3);
 
 /* ---------- daily challenge: dialog ---------- */
-let gView = "", gTab = "offs", gPaused = false, gTick = 0, gLast = 0, gPuzzle = null, gSaveAt = 0;
+let gView = "", gTab = "offs", gPaused = false, gTick = 0, gLast = 0, gPuzzle = null, gSaveAt = 0, gBoard = null, helpFrom = "start";
 const gBody = () => $("gBody");
 function gTitle(s, back) { $("gTitle").textContent = s; $("gBack").classList.toggle("hidden", !back); }
 async function openGame(view) {
@@ -1448,149 +1510,240 @@ async function openGame(view) {
 function closeGame() { stopTimer(); if ($("gameDlg").open) $("gameDlg").close(); renderDaily(); }
 $("gX").onclick = closeGame;
 $("gameDlg").addEventListener("close", () => { stopTimer(); if (gs && gs.status === "playing") { gPaused = true; saveGame(); } renderDaily(); });
-$("gBack").onclick = () => showView(playedToday() ? "result" : playingToday() ? "play" : "start");
+$("gBack").onclick = () => {
+  if (gView === "help" && helpFrom === "play") { gPaused = false; return showView("play"); }
+  showView(playedToday() ? "result" : playingToday() ? "play" : "start");
+};
 function showView(v) {
   gView = v;
   if (v !== "play") stopTimer();
-  ({ start: viewStart, play: viewPlay, result: viewResult, board: viewBoard })[v]();
+  ({ start: viewStart, play: viewPlay, result: viewResult, board: viewBoard, help: viewHelp, practice: viewPractice })[v]();
+  gBody().scrollTop = 0;
 }
 function refreshGameView() { if ($("gameDlg").open && (gView === "board" || gView === "result")) showView(gView); }
 
-function exampleRow() {
-  const w = el("div", "gex");
-  w.append(el("span", "rc", "2 1"));
-  const cells = el("div", "cells");
-  [1, 1, 2, 1, 2, 2].forEach(v => cells.append(el("span", "cell" + (v === 1 ? " on" : " x"))));
-  w.append(cells);
-  return w;
+/* ---------- board: works for any size (6x6 daily, 3x3 practice) ---------- */
+function lineOk(cells, clue, idxs) { return runsOf(idxs.map(i => cells[i] === 1 ? 1 : 0)).join(",") === clue.join(","); }
+function boardCheck(pz, cells) {
+  const n = pz.n;
+  const rows = Array.from({ length: n }, (_, r) => lineOk(cells, pz.rc[r], Array.from({ length: n }, (_, i) => r * n + i)));
+  const cols = Array.from({ length: n }, (_, c) => lineOk(cells, pz.cc[c], Array.from({ length: n }, (_, i) => i * n + c)));
+  return { rows, cols, n: rows.filter(Boolean).length + cols.filter(Boolean).length, done: rows.every(Boolean) && cols.every(Boolean) };
 }
-function viewStart() {
-  gTitle("Dagelijkse uitdaging", false);
-  const b = gBody(); b.replaceChildren();
-  const c = el("div", "gcenter");
-  const mk = el("div", "gmark"); mk.append(icon(I_FACADE)); c.append(mk);
-  c.append(el("div", "gdate", fmtDayLong(gPuzzle.d)), el("h3", "gh", gPuzzle.game.title), el("p", "lead", gPuzzle.game.lead));
-  c.append(exampleRow(), el("p", "gexcap", "Bij ‘2 1’ branden eerst 2 ramen naast elkaar, dan minstens één raam donker, dan 1 raam."));
-  b.append(c);
-  const ul = el("ul", "grules");
-  [["1", "Tik op een raam om het licht aan te doen. Nog eens tikken zet een kruisje (zeker donker), nog eens maakt het leeg."], ["2", "Sleep over meerdere ramen om ze in één keer te vullen."], ["3", "Je hebt één officiële poging per dag. De tijd loopt zodra je start en pauzeert als je de puzzel verlaat."]]
-    .forEach(([n, t]) => { const li = el("li"); li.append(el("i", null, n), el("span", null, t)); ul.append(li); });
-  b.append(ul);
-  const prob = idProblem();
-  const lab = el("label", "lbl", "Je naam op de ranglijst"); lab.htmlFor = "gName";
-  const inp = el("input"); inp.type = "text"; inp.id = "gName"; inp.maxLength = 24; inp.placeholder = "Bijv. Robin"; inp.value = me.name; inp.autocomplete = "nickname";
-  inp.onchange = () => { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); };
-  const wrap = el("div"); wrap.style.marginTop = "18px"; wrap.append(lab, inp);
-  if (!prob) b.append(wrap);
-  const btns = el("div", "gbtns");
-  if (prob) btns.append(el("div", "banner", prob));
-  const go = el("button", "bp", "Start de puzzel"); go.type = "button"; go.disabled = !!prob;
-  go.onclick = () => { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); startGame(); };
-  const lb = el("button", "bs", "Bekijk de ranglijst"); lb.type = "button"; lb.onclick = () => showView("board");
-  btns.append(go, lb); b.append(btns);
-}
-function startGame() {
-  if (playedToday() || idProblem()) return showView(playedToday() ? "result" : "start");
-  gs = { d: gPuzzle.d, pz: gPuzzle.pz, g: gPuzzle.g, cells: Array(GN * GN).fill(0), ms: 0, hints: 0, hinted: [], status: "playing", started: Date.now(), res: null, shared: false };
-  gPaused = false; saveGame(); showView("play"); renderDaily();
-}
-function lineOk(cells, clue, idxs) { const l = idxs.map(i => cells[i] === 1 ? 1 : 0); return runsOf(l).join(",") === clue.join(","); }
-function boardState() {
-  const rows = Array.from({ length: GN }, (_, r) => lineOk(gs.cells, gPuzzle.rc[r], Array.from({ length: GN }, (_, i) => r * GN + i)));
-  const cols = Array.from({ length: GN }, (_, c) => lineOk(gs.cells, gPuzzle.cc[c], Array.from({ length: GN }, (_, i) => i * GN + c)));
-  return { rows, cols, done: rows.every(Boolean) && cols.every(Boolean) };
-}
-function viewPlay() {
-  gTitle(gPuzzle.game.title, false);
-  const b = gBody(); b.replaceChildren();
-  const bar = el("div", "gbar");
-  const clock = el("div", "gclock"); clock.append(icon(I_CLOCK), el("span", null, fmtClock(gs.ms))); clock.lastChild.id = "gClock";
-  const prog = el("div", "gprog"); prog.id = "gProg";
-  const acts = el("div", "gacts");
-  const hb = el("button", "mini", "Hint −10"); hb.type = "button"; hb.id = "gHint"; hb.onclick = giveHint;
-  const gb = el("button", "mini", "Opgeven"); gb.type = "button"; gb.onclick = () => { if (confirm("Opgeven? Je krijgt 0 punten voor vandaag en kunt niet opnieuw spelen.")) finish(false); };
-  acts.append(hb, gb); bar.append(clock, prog, acts); b.append(bar);
-  const fac = el("div", "facade");
-  const grid = el("div", "board"); grid.id = "gBoard"; grid.setAttribute("role", "grid"); grid.setAttribute("aria-label", "Gevel met " + GN + " verdiepingen van " + GN + " ramen");
+const PET_LABEL = ["leeg", "hond", "kat"];
+function buildBoard(pz, cells, opt) {
+  const n = pz.n, grid = el("div", "board" + (n < 5 ? " small" : ""));
+  grid.style.gridTemplateColumns = "auto repeat(" + n + ", minmax(0,1fr))";
+  grid.setAttribute("role", "grid"); grid.setAttribute("aria-label", "Gebouw met " + n + " rijen van " + n + " ramen");
   grid.append(el("div"));
-  for (let c = 0; c < GN; c++) { const h = el("div", "ccl"); h.id = "cc" + c; gPuzzle.cc[c].forEach(n => h.append(el("span", null, String(n)))); grid.append(h); }
-  for (let r = 0; r < GN; r++) {
-    const rc = el("div", "rcl"); rc.id = "rc" + r; gPuzzle.rc[r].forEach(n => rc.append(el("span", null, String(n)))); grid.append(rc);
-    for (let c = 0; c < GN; c++) {
-      const i = r * GN + c, cell = el("button", "cell"); cell.type = "button"; cell.dataset.i = i; cell.style.setProperty("--i", i);
-      grid.append(cell);
-    }
+  const colEls = [], rowEls = [], cellEls = [];
+  for (let c = 0; c < n; c++) { const h = el("div", "ccl"); pz.cc[c].forEach(x => h.append(el("span", null, String(x)))); colEls.push(h); grid.append(h); }
+  for (let r = 0; r < n; r++) {
+    const rc = el("div", "rcl"); pz.rc[r].forEach(x => rc.append(el("span", null, String(x)))); rowEls.push(rc); grid.append(rc);
+    for (let c = 0; c < n; c++) { const i = r * n + c, b = el("button", "cell"); b.type = "button"; b.dataset.i = i; b.style.setProperty("--i", i); b.dataset.v = "-1"; cellEls.push(b); grid.append(b); }
   }
-  fac.append(grid);
-  const pz = el("div", "gpause" + (gPaused ? "" : " hidden")); pz.id = "gPause";
-  pz.append(el("b", null, "Gepauzeerd"), el("span", null, "De tijd staat stil. Ga verder als je klaar bent om te puzzelen."));
-  const resume = el("button", "bp", "Verder"); resume.type = "button"; resume.onclick = () => { gPaused = false; $("gPause").classList.add("hidden"); startTimer(); };
-  pz.append(resume); fac.append(pz);
-  b.append(fac, el("p", "ghelp", "Tik: licht aan → kruisje → leeg · sleep om meer ramen te vullen"));
-  bindBoard(grid);
-  paintBoard();
-  if (!gPaused) startTimer();
-}
-function paintBoard() {
-  const grid = $("gBoard"); if (!grid) return;
-  const hinted = new Set(gs.hinted);
-  for (const cell of grid.querySelectorAll(".cell")) {
-    const i = +cell.dataset.i, v = gs.cells[i];
-    cell.className = "cell" + (v === 1 ? " on" : v === 2 ? " x" : "") + (hinted.has(i) ? " hinted" : "");
-    cell.setAttribute("aria-label", "Verdieping " + (GN - Math.floor(i / GN)) + ", raam " + (i % GN + 1) + ": " + (v === 1 ? "licht aan" : v === 2 ? "donker" : "leeg"));
+  const locked = () => opt.locked && opt.locked();
+  const set = (i, v) => { if (locked() || cells[i] === v) return false; cells[i] = v; return true; };
+  const changed = () => { const st = paint(); if (opt.onChange) opt.onChange(st); };
+  function paint() {
+    const hinted = new Set(opt.hinted ? opt.hinted() : []);
+    cellEls.forEach((b, i) => {
+      const v = cells[i];
+      if (b.dataset.v !== String(v)) {
+        const fresh = b.dataset.v !== "-1";
+        b.dataset.v = String(v); b.replaceChildren();
+        if (v === 1) b.append(petSvg("dog")); else if (v === 2) b.append(petSvg("cat"));
+        b.classList.toggle("placed", fresh && v > 0);
+      }
+      b.classList.toggle("dog", v === 1); b.classList.toggle("cat", v === 2); b.classList.toggle("hinted", hinted.has(i));
+      b.setAttribute("aria-label", "Rij " + (Math.floor(i / n) + 1) + ", raam " + (i % n + 1) + ": " + PET_LABEL[v]);
+    });
+    const st = boardCheck(pz, cells);
+    st.rows.forEach((ok, r) => rowEls[r].classList.toggle("ok", ok));
+    st.cols.forEach((ok, c) => colEls[c].classList.toggle("ok", ok));
+    return st;
   }
-  const st = boardState();
-  st.rows.forEach((ok, r) => $("rc" + r).classList.toggle("ok", ok));
-  st.cols.forEach((ok, c) => $("cc" + c).classList.toggle("ok", ok));
-  const n = st.rows.filter(Boolean).length + st.cols.filter(Boolean).length;
-  $("gProg").textContent = n + "/" + (2 * GN) + " lijnen kloppen";
-  $("gHint").disabled = gs.hints >= 3;
-  $("gHint").textContent = gs.hints >= 3 ? "Geen hints meer" : "Hint −10";
-  return st;
-}
-function setCell(i, v) {
-  if (!gs || gs.status !== "playing" || gPaused || gs.cells[i] === v) return false;
-  gs.cells[i] = v; return true;
-}
-function afterChange() {
-  const st = paintBoard(); saveGame();
-  if (st && st.done) finish(true);
-}
-function bindBoard(grid) {
   let painting = null;
-  const cellAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest && e.closest(".cell[data-i]"); };
+  const cellAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest(".cell[data-i]") : null; };
   grid.addEventListener("pointerdown", e => {
-    const c = e.target.closest(".cell"); if (!c || gs.status !== "playing" || gPaused) return;
+    const c = e.target.closest(".cell"); if (!c || locked()) return;
     e.preventDefault();
-    const i = +c.dataset.i; painting = (gs.cells[i] + 1) % 3;
-    if (setCell(i, painting)) afterChange();
+    const i = +c.dataset.i; painting = (cells[i] + 1) % 3;
+    if (set(i, painting)) changed();
     try { grid.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  grid.addEventListener("pointermove", e => {
-    if (painting == null) return;
-    const c = cellAt(e.clientX, e.clientY); if (!c) return;
-    if (setCell(+c.dataset.i, painting)) afterChange();
-  });
+  grid.addEventListener("pointermove", e => { if (painting == null) return; const c = cellAt(e.clientX, e.clientY); if (c && grid.contains(c) && set(+c.dataset.i, painting)) changed(); });
   const end = () => { painting = null; };
   grid.addEventListener("pointerup", end); grid.addEventListener("pointercancel", end); grid.addEventListener("lostpointercapture", end);
   grid.addEventListener("keydown", e => {
     const c = e.target.closest(".cell"); if (!c) return;
     const i = +c.dataset.i;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (setCell(i, (gs.cells[i] + 1) % 3)) afterChange(); return; }
-    const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -GN, ArrowDown: GN }[e.key];
-    if (mv != null) { e.preventDefault(); const j = i + mv; if (j >= 0 && j < GN * GN && !(Math.abs(mv) === 1 && Math.floor(j / GN) !== Math.floor(i / GN))) grid.querySelector('.cell[data-i="' + j + '"]').focus(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (set(i, (cells[i] + 1) % 3)) changed(); return; }
+    const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
+    if (mv != null) { e.preventDefault(); const j = i + mv; if (j >= 0 && j < n * n && !(Math.abs(mv) === 1 && Math.floor(j / n) !== Math.floor(i / n))) cellEls[j].focus(); }
   });
+  return { el: grid, paint, cells };
+}
+
+/* ---------- uitleg ---------- */
+function exCells(values, vertical) {
+  const w = el("div", "excells" + (vertical ? " vert" : ""));
+  values.forEach(v => { const c = el("span", "cell" + (v === 1 ? " dog" : v === 2 ? " cat" : "")); if (v) c.append(petSvg(v === 1 ? "dog" : "cat")); w.append(c); });
+  return w;
+}
+function exRow(clue, values, verdict, note) {
+  const w = el("div", "ex");
+  const row = el("div", "exrow"); row.append(el("span", "rc", clue), exCells(values)); w.append(row);
+  if (verdict) { const v = el("span", "verdict " + (verdict === "ok" ? "ok" : "no"), verdict === "ok" ? "✓ Goed" : "✗ Fout"); w.append(v); }
+  if (note) w.append(el("span", "exnote", note));
+  return w;
+}
+function helpContent() {
+  const f = document.createDocumentFragment();
+  f.append(el("div", "gsec", "Zo werkt het"));
+  const ol = el("ol", "howto");
+  const step = (n, title, text, ...ill) => { const li = el("li"); li.append(el("span", "num", String(n))); const t = el("div", "txt"); t.append(el("b", null, title)); if (text) t.append(el("p", null, text)); ill.forEach(x => x && t.append(x)); li.append(t); ol.append(li); };
+  const pair = el("div", "pair2"); const d1 = el("div", "petcard"); d1.append(exCells([1]), el("span", null, "Hond")); const c1 = el("div", "petcard"); c1.append(exCells([2]), el("span", null, "Kat")); pair.append(d1, c1);
+  step(1, "Achter elk raam woont een hond of een kat.", "Jij moet uitzoeken achter welke ramen de honden wonen.", pair);
+  step(2, "Het getal naast een rij zegt hoeveel honden er naast elkaar wonen.", "Bij een 3 wonen er dus 3 honden direct naast elkaar. Achter de andere ramen in die rij wonen katten.", exRow("3", [2, 1, 1, 1, 2, 2], "ok"));
+  step(3, "Twee getallen? Dan zijn het twee groepjes honden.", "Bij ‘2 1’ wonen er eerst 2 honden naast elkaar, dan minstens één kat, en daarna 1 hond. De volgorde van links naar rechts klopt altijd.",
+    exRow("2 1", [1, 1, 2, 1, 2, 2], "ok"),
+    exRow("2 1", [2, 1, 1, 2, 2, 1], "ok", "Er mogen ook katten vóór, tussen en na de groepjes wonen."),
+    exRow("2 1", [1, 1, 1, 2, 2, 2], "no", "Dit zijn 3 honden op een rij, geen 2 en 1."),
+    exRow("2 1", [1, 1, 2, 1, 1, 2], "no", "Het tweede groepje moet 1 hond zijn, niet 2."));
+  const colEx = el("div", "excol"); const cc = el("div", "ccl"); ["1", "2"].forEach(x => cc.append(el("span", null, x))); colEx.append(cc, exCells([1, 2, 1, 1, 2, 2], true));
+  step(4, "De getallen boven de kolommen werken precies zo.", "Maar dan lees je van boven naar beneden. Hier staat ‘1 2’: eerst 1 hond, dan een kat, dan 2 honden.", colEx);
+  const cyc = el("div", "cycle"); [0, 1, 2, 0].forEach((v, i) => { if (i) cyc.append(el("span", "arrow", "→")); const c = el("div", "petcard"); c.append(exCells([v]), el("span", null, ["leeg", "hond", "kat", "leeg"][i])); cyc.append(c); });
+  step(5, "Tik op een raam.", "Eén keer tikken: een hond. Nog een keer: een kat. Nog een keer: weer leeg. Je kunt ook met je vinger over meerdere ramen slepen.", cyc);
+  step(6, "Klopt een rij? Dan wordt het getal grijs.", "Kloppen alle rijen en alle kolommen? Dan heb je de puzzel opgelost! 🎉");
+  f.append(ol);
+  const tips = el("div", "tipbox"); tips.append(el("b", null, "Tips"));
+  const ul = el("ul"); ["Begin bij de grootste getallen. Een 6 betekent: de hele rij is hond!", "Zet een kat waar je zeker weet dat er géén hond woont. Dan hoef je dat niet te onthouden.", "Kijk steeds naar een rij én de kolom erboven: samen vertellen ze je het meest.", "Er is altijd precies één goede oplossing, en je hoeft nooit te gokken."].forEach(t => ul.append(el("li", null, t)));
+  tips.append(ul); f.append(tips);
+  const pts = el("div", "tipbox"); pts.append(el("b", null, "Punten"));
+  const ul2 = el("ul"); ["Ben je binnen 30 seconden klaar, dan krijg je 100 punten. Daarna gaat er elke 6 seconden 1 punt af (je krijgt er altijd minstens 10).", "Vast? Een hint zet één raam goed, maar kost 10 punten. Je kunt er maximaal 3 gebruiken.", "Je mag één keer per dag spelen. Ga je weg uit de puzzel, dan stopt de tijd."].forEach(t => ul2.append(el("li", null, t)));
+  pts.append(ul2); f.append(pts);
+  return f;
+}
+function viewHelp() {
+  gTitle("Uitleg", true);
+  const b = gBody(); b.replaceChildren();
+  b.append(helpContent());
+  const btns = el("div", "gbtns");
+  const back = el("button", "bp", helpFrom === "play" ? "Terug naar de puzzel" : "Terug"); back.type = "button";
+  back.onclick = () => { if (helpFrom === "play") { gPaused = false; showView("play"); } else showView("start"); };
+  btns.append(back);
+  if (helpFrom !== "play") { const pr = el("button", "bs", "Oefen eerst met een kleine puzzel"); pr.type = "button"; pr.onclick = () => showView("practice"); btns.append(pr); }
+  b.append(btns);
+}
+function viewStart() {
+  gTitle("Dagelijkse uitdaging", false);
+  const b = gBody(); b.replaceChildren();
+  const c = el("div", "gcenter");
+  const mk = el("div", "gmark"); mk.append(useSvg("ico-paw", "paw", "0 0 24 24")); c.append(mk);
+  c.append(el("div", "gdate", fmtDayLong(gPuzzle.d)), el("h3", "gh", gPuzzle.game.title), el("p", "lead", gPuzzle.game.lead));
+  const prob = idProblem();
+  const top = el("div", "gbtns");
+  if (!prob) { const s1 = el("button", "bp", "Start de puzzel van vandaag"); s1.type = "button"; s1.onclick = () => { const inp = $("gName"); if (inp) { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); } startGame(); }; top.append(s1); }
+  const p1 = el("button", "bs", "Eerst oefenen met een kleine puzzel"); p1.type = "button"; p1.onclick = () => showView("practice"); top.append(p1);
+  c.append(top);
+  b.append(c);
+  b.append(helpContent());
+  const btns = el("div", "gbtns");
+  if (prob) btns.append(el("div", "banner", prob));
+  if (!prob) {
+    const lab = el("label", "lbl", "Je naam op de ranglijst"); lab.htmlFor = "gName";
+    const inp = el("input"); inp.type = "text"; inp.id = "gName"; inp.maxLength = 24; inp.placeholder = "Bijv. Robin"; inp.value = me.name; inp.autocomplete = "nickname";
+    inp.onchange = () => { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); };
+    const wrap = el("div"); wrap.append(lab, inp); btns.append(wrap);
+  }
+  const go = el("button", "bp", "Start de puzzel van vandaag"); go.type = "button"; go.disabled = !!prob;
+  go.onclick = () => { const inp = $("gName"); if (inp) { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); } startGame(); };
+  const lb = el("button", "bs", "Bekijk de ranglijst"); lb.type = "button"; lb.onclick = () => showView("board");
+  btns.append(go, lb);
+  b.append(btns);
+}
+
+/* ---------- oefenpuzzel (telt niet mee) ---------- */
+const PRACTICE = { n: 3, rc: [[2], [1], [3]], cc: [[1, 1], [3], [1]], sol: [1, 1, 0, 0, 1, 0, 1, 1, 1] };
+function viewPractice() {
+  gTitle("Oefenpuzzel", true);
+  const b = gBody(); b.replaceChildren();
+  const c = el("div", "gcenter");
+  c.append(el("h3", "gh", "Oefenen"), el("p", "lead", "Deze kleine puzzel telt niet mee en er loopt geen tijd. Zet de honden op de goede plek."));
+  b.append(c);
+  const tip = el("div", "tipbox ptip"); tip.append(el("b", null, "Hulpje"), el("p", null, "Begin bij de onderste rij met de 3: daar wonen 3 honden naast elkaar, dus alle ramen in die rij zijn hond. Kijk daarna naar de kolom in het midden: ook een 3!"));
+  const cells = Array(9).fill(0);
+  let done = false;
+  const fb = el("div", "pdone hidden");
+  const board = buildBoard(PRACTICE, cells, {
+    locked: () => done,
+    onChange: st => {
+      if (st.done && !done) {
+        done = true; board.el.classList.add("solved");
+        fb.replaceChildren(el("b", null, "Goed gedaan! 🎉"), el("span", null, "Je snapt het. De echte puzzel werkt precies zo, alleen groter: 6 bij 6 ramen."));
+        const go = el("button", "bp", playedToday() ? "Bekijk je resultaat" : "Start de puzzel van vandaag"); go.type = "button";
+        go.onclick = () => playedToday() ? showView("result") : (idProblem() ? showView("start") : startGame());
+        const again = el("button", "bs", "Nog een keer oefenen"); again.type = "button"; again.onclick = () => showView("practice");
+        fb.append(go, again); fb.classList.remove("hidden");
+      }
+    }
+  });
+  const fac = el("div", "facade small"); fac.append(board.el);
+  b.append(fac, el("p", "ghelp", "Tik: hond → kat → leeg"), tip, fb);
+  board.paint();
+}
+
+/* ---------- de echte puzzel ---------- */
+function startGame() {
+  if (playedToday() || idProblem()) return showView(playedToday() ? "result" : "start");
+  gs = { d: gPuzzle.d, pz: gPuzzle.pz, g: gPuzzle.g, cells: Array(GN * GN).fill(0), ms: 0, hints: 0, hinted: [], status: "playing", started: Date.now(), res: null, shared: false };
+  gPaused = false; saveGame(); showView("play"); renderDaily();
+}
+function viewPlay() {
+  gTitle(gPuzzle.game.title, false);
+  const b = gBody(); b.replaceChildren();
+  const bar = el("div", "gbar");
+  const clock = el("div", "gclock"); const ct = el("span", null, fmtClock(gs.ms)); ct.id = "gClock"; clock.append(icon(I_CLOCK), ct);
+  const acts = el("div", "gacts");
+  const qb = el("button", "mini", "Uitleg"); qb.type = "button"; qb.title = "Uitleg (de tijd stopt)"; qb.onclick = () => { helpFrom = "play"; gPaused = true; saveGame(); showView("help"); };
+  const hb = el("button", "mini", "Hint −10"); hb.type = "button"; hb.id = "gHint"; hb.onclick = giveHint;
+  const gb = el("button", "mini", "Opgeven"); gb.type = "button"; gb.onclick = () => { if (confirm("Opgeven? Je krijgt 0 punten voor vandaag en kunt niet opnieuw spelen.")) finish(false); };
+  acts.append(qb, hb, gb); bar.append(clock, acts); b.append(bar);
+  const fac = el("div", "facade");
+  gBoard = buildBoard(gPuzzle, gs.cells, {
+    locked: () => !gs || gs.status !== "playing" || gPaused,
+    hinted: () => gs.hinted,
+    onChange: st => { updatePlayBar(st); saveGame(); if (st.done) finish(true); }
+  });
+  gBoard.el.id = "gBoard";
+  fac.append(gBoard.el);
+  const pz = el("div", "gpause" + (gPaused ? "" : " hidden")); pz.id = "gPause";
+  pz.append(el("b", null, "Gepauzeerd"), el("span", null, "De tijd staat stil. Ga verder als je klaar bent om te puzzelen."));
+  const resume = el("button", "bp", "Verder"); resume.type = "button"; resume.onclick = () => { gPaused = false; $("gPause").classList.add("hidden"); startTimer(); };
+  pz.append(resume); fac.append(pz);
+  const help = el("p", "ghelp"); const prog = el("b"); prog.id = "gProg"; help.append(prog, document.createTextNode(" · Tik: hond → kat → leeg · sleep om meer ramen te vullen"));
+  b.append(fac, help);
+  updatePlayBar(gBoard.paint());
+  if (!gPaused) startTimer();
+}
+function updatePlayBar(st) {
+  $("gProg").textContent = st.n + " van " + (2 * gPuzzle.n) + " rijen en kolommen kloppen";
+  $("gHint").disabled = gs.hints >= 3;
+  $("gHint").textContent = gs.hints >= 3 ? "Geen hints" : "Hint −10";
 }
 function giveHint() {
   if (!gs || gs.status !== "playing" || gPaused || gs.hints >= 3) return;
-  const sol = gPuzzle.sol, order = Array.from({ length: GN * GN }, (_, i) => i);
-  const wrong = order.filter(i => gs.cells[i] === 1 && !sol[i]);
-  const open = order.filter(i => sol[i] ? gs.cells[i] !== 1 : gs.cells[i] === 0);
-  const pool = wrong.length ? wrong : open.filter(i => sol[i]).length ? open.filter(i => sol[i]) : open;
+  const sol = gPuzzle.sol, all = Array.from({ length: GN * GN }, (_, i) => i);
+  const wrong = all.filter(i => gs.cells[i] === 1 && !sol[i]);
+  const openDogs = all.filter(i => sol[i] && gs.cells[i] !== 1);
+  const openCats = all.filter(i => !sol[i] && gs.cells[i] === 0);
+  const pool = wrong.length ? wrong : openDogs.length ? openDogs : openCats;
   if (!pool.length) return;
   const i = pool[Math.floor(Math.random() * pool.length)];
   gs.cells[i] = sol[i] ? 1 : 2; gs.hints++; gs.hinted.push(i);
-  afterChange();
+  const st = gBoard.paint(); updatePlayBar(st); saveGame();
+  if (st.done) finish(true);
 }
 function startTimer() {
   stopTimer(); gLast = performance.now();
@@ -1623,7 +1776,7 @@ async function finish(solved) {
     post(o).then(() => feedSeen.set(o.d + "|" + o.p, Date.now())).catch(() => { lastScoreCast = 0; });
   } catch (e) { flashHint(idProblem() || "Je resultaat kon niet worden ondertekend."); }
   renderDaily();
-  setTimeout(() => showView("result"), solved ? 1100 : 0);
+  setTimeout(() => showView("result"), solved ? 1200 : 0);
 }
 function myResult() {
   const d = dayKey(), s = myScore(d);
@@ -1632,34 +1785,35 @@ function myResult() {
 }
 function shareText(r, rank, n) {
   const who = (me.name || "Iemand") + " van " + oName(me.office);
-  if (r.st === "gaveup") return "🧩 " + who + " heeft zich vandaag aan de Dagelijkse uitdaging gewaagd, maar de ramen bleven een raadsel.";
-  return "🧩 " + who + " heeft de Dagelijkse uitdaging opgelost in " + fmtClock(r.ms) + " en scoort " + r.s + " punten!" + (rank && n > 1 ? " (#" + rank + " van " + n + ")" : "");
+  if (r.st === "gaveup") return "🐶 " + who + " heeft zich vandaag aan de Dagelijkse uitdaging gewaagd, maar kon niet alle honden vinden.";
+  return "🐶 " + who + " heeft de Dagelijkse uitdaging opgelost in " + fmtClock(r.ms) + " en scoort " + r.s + " punten!" + (rank && n > 1 ? " (#" + rank + " van " + n + ")" : "");
 }
 function viewResult() {
   gTitle("Dagelijkse uitdaging", false);
   const r = myResult(); if (!r) return showView("start");
   const b = gBody(); b.replaceChildren();
-  const st = standings(dayKey()), me_ = st.players.find(x => x.p === playerId);
+  const st = standings(dayKey()), mine = st.players.find(x => x.p === playerId);
   const c = el("div", "gcenter");
   c.append(el("div", "gdate", fmtDayLong(gPuzzle.d) + " · " + gPuzzle.game.title));
   c.append(el("div", "gscore" + (r.s ? "" : " zero"), String(r.s)), el("div", "gunit", r.st === "gaveup" ? "punten · opgegeven" : "punten"));
   const stats = el("div", "gstats");
   stats.append(el("span", null, (r.st === "gaveup" ? "Gestopt na " : "Opgelost in ") + fmtClock(r.ms)), el("span", null, r.h === 1 ? "1 hint" : r.h + " hints"));
   c.append(stats);
-  if (me_) {
-    const p = el("p", "grank"); p.append(document.createTextNode("Je staat "), el("b", null, "#" + me_.rank), document.createTextNode(" van " + st.players.length + (st.players.length === 1 ? " speler" : " spelers")));
+  if (mine) {
+    const p = el("p", "grank"); p.append(document.createTextNode("Je staat "), el("b", null, "#" + mine.rank), document.createTextNode(" van " + st.players.length + (st.players.length === 1 ? " speler" : " spelers")));
     const lead = st.offs[0];
     if (lead) p.append(el("br"), document.createTextNode(lead.o === me.office ? "Jouw kantoor staat voor 🏆" : oName(lead.o) + " staat voor met " + fmtPts(lead.avg) + " punten"));
     c.append(p);
   } else c.append(el("p", "grank", "Je resultaat wordt verstuurd…"));
+  c.append(el("div", "gdate sol", "Zo woonden ze:"));
   const mini = el("div", "minib"); mini.setAttribute("aria-label", "De oplossing");
-  gPuzzle.sol.forEach(v => mini.append(el("i", v ? "on" : "")));
+  gPuzzle.sol.forEach(v => mini.append(petSvg(v ? "dog" : "cat", "pet tiny")));
   c.append(mini);
   b.append(c);
   const btns = el("div", "gbtns");
   const sh = el("button", gs && gs.shared ? "bs" : "bp", gs && gs.shared ? "Gedeeld in de chat ✓" : "Deel in de chat"); sh.type = "button";
   sh.disabled = !!(gs && gs.shared) || !!idProblem();
-  sh.onclick = () => { if (sendText(shareText(r, me_ && me_.rank, st.players.length))) { if (gs && gs.d === dayKey()) { gs.shared = true; saveGame(); } closeGame(); } };
+  sh.onclick = () => { if (sendText(shareText(r, mine && mine.rank, st.players.length))) { if (gs && gs.d === dayKey()) { gs.shared = true; saveGame(); } closeGame(); } };
   const lb = el("button", "bs", "Bekijk de ranglijst"); lb.type = "button"; lb.onclick = () => showView("board");
   btns.append(sh, lb); b.append(btns);
   b.append(el("p", "lbnote", "Morgen staat er een nieuwe puzzel klaar. Delen is optioneel; er gaat niets automatisch naar de chat."));
