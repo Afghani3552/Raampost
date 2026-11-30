@@ -11,6 +11,9 @@ function playEgg() {
   const box = $("egg"), pic = $("eggPic"), url = assetUrl("egg");
   if (url) { $("eggImg").src = url; pic.classList.remove("noimg"); }
   else { $("eggImg").removeAttribute("src"); pic.classList.add("noimg"); }
+  /* nog geen foto gekozen? Mustafa kan hem hier meteen instellen */
+  $("eggSet").classList.toggle("hidden", !!url || !canPortal());
+  box.classList.toggle("song", !!(eggSong && eggSong.blob));
   box.classList.remove("hidden");
   pic.style.animation = "none"; void pic.offsetWidth; pic.style.animation = "";
   confetti();
@@ -19,10 +22,22 @@ function playEgg() {
 }
 function hideEgg() { $("egg").classList.add("hidden"); fxRun++; const c = $("eggFx"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
 $("egg").onclick = hideEgg;
+$("eggSet").onclick = e => {
+  e.stopPropagation(); clearTimeout(eggHideTimer);
+  chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(ok => { if (ok) playEgg(); });
+};
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("egg").classList.contains("hidden")) hideEgg(); });
 function startMusic() {
   const box = $("eggMusic"), pl = $("eggPlayer");
   box.classList.remove("hidden");
+  if (eggSong && eggSong.blob) {
+    /* eigen bestand van dit apparaat: geen YouTube, geen reclame */
+    let a = pl.querySelector("audio");
+    if (!a) { a = document.createElement("audio"); a.controls = true; a.preload = "auto"; a.src = URL.createObjectURL(eggSong.blob); a.onended = stopMusic; pl.replaceChildren(a); }
+    if (a.paused) a.play().catch(() => {});   // geblokkeerd? dan staat de afspeelknop klaar
+    clearTimeout(eggMusicTimer);
+    return;
+  }
   if (DEMO) { if (!pl.firstChild) pl.append(el("div", "demo", "Op de echte site speelt hier Cheerio van Justen de Wildt, via YouTube.")); }
   else if (!pl.querySelector("iframe")) {
     const f = document.createElement("iframe");
@@ -34,7 +49,52 @@ function startMusic() {
   }
   clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 4 * 60e3);
 }
-function stopMusic() { clearTimeout(eggMusicTimer); $("eggPlayer").replaceChildren(); $("eggMusic").classList.add("hidden"); }
+function stopMusic() {
+  clearTimeout(eggMusicTimer);
+  const a = $("eggPlayer").querySelector("audio");
+  if (a) { a.pause(); URL.revokeObjectURL(a.src); }
+  $("eggPlayer").replaceChildren(); $("eggMusic").classList.add("hidden");
+}
+
+/* ---------- eigen muziekbestand ---------- */
+/* Het bestand blijft alleen op dit apparaat (IndexedDB). Het wordt nooit verstuurd of gepubliceerd. */
+let eggSong = null, idbP = null;
+function idb() {
+  return idbP || (idbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open("raampost", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  }));
+}
+function idbDo(mode, fn) {
+  return idb().then(db => new Promise((res, rej) => {
+    const t = db.transaction("files", mode), q = fn(t.objectStore("files"));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+}
+async function loadSong() { try { eggSong = await idbDo("readonly", s => s.get("egg-song")) || null; } catch (e) { eggSong = null; } fillSong(); }
+const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace(".", ",") + " MB";
+function fillSong() {
+  if (!$("songInfo")) return;
+  $("songWrap").classList.toggle("hidden", !!(cfg && cfg.egg === false));
+  $("songInfo").textContent = eggSong && eggSong.blob
+    ? "Eigen bestand: " + eggSong.name + " (" + mb(eggSong.size) + "). Speelt zonder reclame. Het bestand blijft op dit apparaat en wordt niet gedeeld."
+    : "Cheerio speelt nu via YouTube, soms met reclame vooraf. Kies je eigen mp3- of mp4-bestand om het zonder reclame af te spelen. Het bestand blijft op dit apparaat en wordt niet gedeeld.";
+  $("songDel").classList.toggle("hidden", !(eggSong && eggSong.blob));
+}
+$("songPick").onclick = async () => {
+  const f = await pickFile("audio/*,video/mp4,.mp3,.m4a,.mp4,.aac,.wav");
+  if (!f) return;
+  if (!/^(audio|video)\//.test(f.type || "") && !/\.(mp3|m4a|mp4|aac|wav)$/i.test(f.name)) { flashHint("Kies een mp3- of mp4-bestand."); return; }
+  if (f.size > 150 * 1048576) { flashHint("Dit bestand is te groot (maximaal 150 MB)."); return; }
+  try {
+    const song = { blob: f, name: clip(f.name, 80), size: f.size, type: f.type };
+    await idbDo("readwrite", s => s.put(song, "egg-song"));
+    stopMusic(); eggSong = song; fillSong(); flashHint("Muziek opgeslagen op dit apparaat", true);
+  } catch (e) { flashHint("Opslaan lukte niet in deze browser (bijvoorbeeld in een privévenster)."); }
+};
+$("songDel").onclick = async () => { try { await idbDo("readwrite", s => s.delete("egg-song")); } catch (e) {} stopMusic(); eggSong = null; fillSong(); };
+$("songTry").onclick = () => { $("setDlg").close(); playEgg(); };
+loadSong();
 $("eggStop").onclick = stopMusic;
 
 function confetti() {

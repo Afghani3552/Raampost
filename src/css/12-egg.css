@@ -12,5 +12,7 @@
 #eggMusic .em-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;font-size:13px;font-weight:600}
 #eggPlayer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 #eggPlayer .demo{padding:12px;font-size:13px;color:var(--mut)}
-@media (max-width:600px){#egg{padding-bottom:250px;box-sizing:border-box}}
+#eggPlayer audio{display:block;width:calc(100% - 16px);margin:4px 8px 10px}
+#eggSet{margin-top:2px}
+@media (max-width:600px){#egg{padding-bottom:250px;box-sizing:border-box}#egg.song{padding-bottom:120px}}
 @media (prefers-reduced-motion: reduce){#eggPic,#egg{animation:none}}

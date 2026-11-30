@@ -59,7 +59,7 @@ function fillSettings(keepInputs) {
     }
   }
   if (!keepInputs) { $("myName").value = me.name; $("sound").checked = !!prefs.sound; $("setErr").classList.add("hidden"); }
-  fillMyPhoto();
+  fillMyPhoto(); fillSong();
   const so = $("setOffices"); so.replaceChildren();
   for (const o of activeOffices()) {
     const r = el("div", "orow"); const t = el("div", "t"); const b = el("b", null, o.n);

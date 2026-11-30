@@ -122,6 +122,11 @@
         <div class="t"><b id="myAvLbl">Standaard-avatar</b><span id="myAvSub">Zichtbaar bij je berichten en op de ranglijst.</span></div>
       </div>
       <div class="pact"><button class="mini blue" id="myPhoto" type="button">Foto kiezen</button><button class="mini" id="myPhotoDel" type="button">Weghalen</button></div>
+      <div id="songWrap">
+        <div class="sect">Muziek bij de easter egg</div>
+        <p class="note" id="songInfo"></p>
+        <div class="pact"><button class="mini blue" id="songPick" type="button">Bestand kiezen</button><button class="mini" id="songDel" type="button">Weghalen</button><button class="mini" id="songTry" type="button">Probeer uit</button></div>
+      </div>
       <label class="sw">Geluid bij nieuwe berichten<input type="checkbox" id="sound"></label>
       <div id="setOffWrap"><div class="sect">In dit gesprek</div>
       <div id="setOffices"></div></div>
@@ -197,7 +202,7 @@
 <!-- Easter egg -->
 <div id="egg" class="hidden">
   <canvas id="eggFx" aria-hidden="true"></canvas>
-  <figure id="eggPic"><img id="eggImg" alt="Easter egg"><figcaption>Cheerio!</figcaption></figure>
+  <figure id="eggPic"><img id="eggImg" alt="Easter egg"><figcaption>Cheerio!</figcaption><button class="bp hidden" id="eggSet" type="button">Kies de foto voor deze grap</button></figure>
 </div>
 <div id="eggMusic" class="hidden" role="region" aria-label="Muziek: Cheerio van Justen de Wildt">
   <div class="em-top"><span>&#9835; Cheerio &middot; Justen de Wildt</span><button class="ib x" id="eggStop" type="button" aria-label="Muziek stoppen"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

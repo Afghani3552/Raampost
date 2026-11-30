@@ -146,6 +146,14 @@ def make_images():
     fn = os.path.join(OUT, "egg.jpg"); im.save(fn, quality=92); paths["egg"] = fn
     return paths
 
+def make_wav():
+    import wave, math, struct
+    fn = os.path.join(OUT, "cheerio-test.wav")
+    with wave.open(fn, "w") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+        w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(i / 8000 * 2 * math.pi * 440))) for i in range(8000 * 3)))
+    return fn
+
 async def pick(pg, click, path):
     async with pg.expect_file_chooser() as fc:
         await click()
@@ -295,6 +303,19 @@ async def main():
         check("uitgezet: geen easter egg meer", await B.evaluate("document.getElementById('egg').classList.contains('hidden')"))
         await A.click("#qrBtn"); await A.check("#pEgg"); await A.click("#portalX")
         await until(lambda: api(B, "a.cfg && a.cfg.egg === true"))
+        await B.click("#setBtn")
+        await pick(B, lambda: B.click("#songPick"), make_wav())
+        check("eigen muziekbestand opgeslagen op dit apparaat", await until(lambda: _in(B, "#songInfo", "cheerio-test.wav")))
+        await B.click("#setX")
+        await send(B, "kk zooi met eigen muziek")
+        check("met eigen bestand: speelt zonder YouTube", await until(lambda: B.evaluate("!!document.querySelector('#eggPlayer audio') && !document.querySelector('#eggPlayer iframe')")))
+        check("het eigen bestand speelt echt af", await until(lambda: B.evaluate("(() => { const a = document.querySelector('#eggPlayer audio'); return !!a && !a.paused && a.currentTime > 0; })()"), 8))
+        await B.click("#egg"); await B.click("#eggStop")
+        await B.reload()
+        await until(lambda: _apieq(B, "a.me.office", oidB))
+        await B.click("#setBtn")
+        check("muziekbestand blijft bewaard na herladen", await until(lambda: _in(B, "#songInfo", "cheerio-test.wav")))
+        await B.click("#songDel"); await B.click("#setX")
 
         print("Nieuw apparaat krijgt de laatste kantorenlijst")
         ctxC, C = await device(browser, ntfy, "C")
@@ -400,6 +421,7 @@ async def main():
         check("demo toont het eigen bericht van Mustafa", await has_text(X, "Zin in koffie"))
         await send(X, "kk zooi")
         check("demo toont de easter egg zonder YouTube", await until(lambda: X.evaluate("!document.getElementById('egg').classList.contains('hidden') && !document.querySelector('#eggPlayer iframe') && !!document.querySelector('#eggPlayer .demo')")))
+        check("zonder foto krijgt Mustafa een knop om hem te kiezen", await X.is_visible("#eggSet"))
         await X.click("#egg"); await X.click("#eggStop")
         await X.click("#qrBtn")
         check("demo opent het beheerportaal", await until(lambda: X.evaluate("document.getElementById('portalDlg').open")))

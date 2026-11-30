@@ -128,9 +128,9 @@ async function repostAsset(e, budget) {
 }
 
 /* ---------- foto kiezen en verkleinen ---------- */
-function pickFile() {
+function pickFile(accept) {
   return new Promise(res => {
-    const inp = $("filePick"); inp.value = "";
+    const inp = $("filePick"); inp.value = ""; inp.accept = accept || "image/*";
     inp.onchange = () => res(inp.files && inp.files[0] || null);
     inp.click();
   });
