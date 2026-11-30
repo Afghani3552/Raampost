@@ -249,6 +249,9 @@ textarea:disabled{cursor:not-allowed}
 .adminbox b{display:block;color:var(--fg);font-size:13px;margin-bottom:2px}
 .adminbox .mini{margin-top:10px;background:var(--bg)}
 
+.demobar{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:7px 16px;padding-top:max(7px,env(safe-area-inset-top));background:rgba(0,149,246,.1);color:var(--fg);font-size:12px;line-height:1.4;text-align:center}
+.demobar a{color:var(--blue);font-weight:600;text-decoration:none;white-space:nowrap}
+.demobar a:hover{text-decoration:underline}
 /* daily challenge */
 .daily{flex:none;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg);text-align:left;color:var(--fg)}
 .daily:hover{background:var(--hover)}
@@ -527,13 +530,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 {
 "use strict";
 const SERVER = "https://ntfy.sh";
+const DEMO = false; /*%%DEMOFLAG%%*/
+const LIVE_URL = "https://afghani3552.github.io/Raampost/";
 const MAX_LEN = 500, HIST_MAX = 600, GROUP_MS = 5 * 60e3, SEP_MS = 20 * 60e3, MAX_OFFICES = 12;
 const $ = id => document.getElementById(id);
+const memStore = new Map();
+let lsOk = true; try { localStorage.setItem("rp.t", "1"); localStorage.removeItem("rp.t"); } catch (e) { lsOk = false; }
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  get(k, d) { try { let v = null; if (lsOk) try { v = localStorage.getItem(k); } catch (e) {} if (v == null && memStore.has(k)) v = memStore.get(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { const s = JSON.stringify(v); if (lsOk) try { localStorage.setItem(k, s); memStore.delete(k); return; } catch (e) {} memStore.set(k, s); },
+  del(k) { memStore.delete(k); try { localStorage.removeItem(k); } catch (e) {} }
 };
+function setUrl(u) { if (DEMO) return; try { history.replaceState(null, "", u); } catch (e) {} }
 const te = new TextEncoder(), td = new TextDecoder();
 const b64u = {
   to(u8) { let s = ""; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
@@ -877,7 +885,7 @@ async function rotateOffice(id) {
   const list = cloneOffices(); const o = list.find(x => x.id === id); if (!o) return;
   o.keys = [{ p: k.pub, u: 0 }].concat(o.keys.map(x => ({ p: x.p, u: x.u || now }))).slice(0, 4);
   const idr = store.get(K("id"), null);
-  if (idr && idr.o === id) { store.set(K("id"), { o: id, k: k.packed }); history.replaceState(null, "", officeLink(id)); }
+  if (idr && idr.o === id) { store.set(K("id"), { o: id, k: k.packed }); setUrl(officeLink(id)); }
   await publishRoster(list);
 }
 async function removeOffice(id) { const list = cloneOffices(); const o = list.find(x => x.id === id); if (!o) return; o.rm = Date.now(); delete admin.offices[id]; saveAdmin(); officeKeys.delete(id); await publishRoster(list); }
@@ -1193,8 +1201,8 @@ $("copyAdmin").onclick = async () => {
 
 /* ---------- QR ---------- */
 const baseUrl = () => location.href.split("#")[0];
-function officeLink(id) { const k = officeKeys.get(id); return k ? baseUrl() + "#3." + room.key + "." + room.ah + "." + id + "." + k.packed : ""; }
-function adminLink() { return baseUrl() + "#3." + room.key + "." + room.ah + ".admin." + admin.key.packed; }
+function officeLink(id) { if (DEMO) return LIVE_URL; const k = officeKeys.get(id); return k ? baseUrl() + "#3." + room.key + "." + room.ah + "." + id + "." + k.packed : ""; }
+function adminLink() { if (DEMO) return LIVE_URL; return baseUrl() + "#3." + room.key + "." + room.ah + ".admin." + admin.key.packed; }
 function qrSvg(text) {
   const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
   const n = q.getModuleCount(), m = 3, s = n + m * 2;
@@ -1224,7 +1232,8 @@ function openOfficeQr(id, fromManage) {
   $("qrTitle").textContent = oName(id);
   $("qrBack").classList.toggle("hidden", !fromManage || !admin);
   $("qrLead").textContent = id === me.office ? "Collega's van " + oName(id) + " scannen deze code om mee te chatten namens " + oName(id) + "." : "Hang deze code op het raam richting " + oName(id) + ". Wie hem scant, chat automatisch mee als " + oName(id) + " en kan dat niet zelf veranderen.";
-  $("fileWarn").classList.toggle("hidden", /^https?:$/.test(location.protocol));
+  if (DEMO) { $("fileWarn").textContent = "Dit is de voorbeeldweergave in Claude. Deze QR-code opent de echte Raampost; maak daar je eigen gesprek en QR-codes."; $("fileWarn").classList.remove("hidden"); }
+  else $("fileWarn").classList.toggle("hidden", /^https?:$/.test(location.protocol));
   $("qrBox").replaceChildren(qrSvg(url));
   $("qrUrl").textContent = url.length > 90 ? url.slice(0, 60) + "…" : url;
   $("copyBtn").textContent = "Link kopiëren";
@@ -1726,7 +1735,7 @@ async function createRoom(mineName, otherName, myName) {
   store.set("rp3.me." + topic, { office: ida, name: myName, seen: 1 });
   store.set("rp3.h." + topic, { msgs: [], del: [], rx: {}, roster: r });
   store.set("rp.name", myName);
-  history.replaceState(null, "", baseUrl() + "#3." + rk + "." + ah + "." + ida + "." + a.packed);
+  setUrl(baseUrl() + "#3." + rk + "." + ah + "." + ida + "." + a.packed);
   await openRoom(rk, ah, "", "");
   post(r).then(() => { rosterSeenAt = Date.now(); }).catch(() => {});
   if (idb) openOfficeQr(idb, true); else openManage();
@@ -1736,7 +1745,7 @@ async function openRoom(rk, ah, mode, secret) {
   room = { key: rk, ah, topic, aes: await crypto.subtle.importKey("raw", await sha("raampost3/key/" + rk), "AES-GCM", false, ["encrypt", "decrypt"]) };
   if (mode === "admin") {
     try { const k = await loadKey(secret); if (await adminHash(k.pub) === ah) { const prev = store.get(K("admin"), {}); store.set(K("admin"), { k: secret, offices: prev.offices || {} }); } } catch (e) {}
-    history.replaceState(null, "", baseUrl() + "#3." + rk + "." + ah);
+    setUrl(baseUrl() + "#3." + rk + "." + ah);
   } else if (mode && secret) {
     try { await loadKey(secret); store.set(K("id"), { o: mode, k: secret }); const m = store.get(K("me"), null); if (m && m.office !== mode && !store.get(K("admin"), null)) store.set(K("me"), { ...m, office: mode }); } catch (e) {}
   }
@@ -1767,6 +1776,7 @@ async function openRoom(rk, ah, mode, secret) {
 }
 function boot() {
   if (!window.crypto || !crypto.subtle) { welcomeMsg("Open deze pagina via https om versleuteld te kunnen chatten."); $("startBtn").disabled = true; return; }
+  if (DEMO) { seedDemo().catch(e => welcomeMsg("De voorbeeldweergave kon niet starten: " + e.message)); return; }
   let raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (!raw) { show(false); return; }
   const p = raw.split(".");
@@ -1776,7 +1786,7 @@ function boot() {
     openRoom(p[1], p[2], mode, secret);
   } else welcomeMsg("Deze link is ongeldig of hoort bij een oude versie van Raampost.");
 }
-addEventListener("hashchange", () => location.reload());
+if (!DEMO) addEventListener("hashchange", () => location.reload());
 boot();
 }
 </script>
