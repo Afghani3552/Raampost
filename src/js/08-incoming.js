@@ -45,7 +45,7 @@ async function verifyObj(o) {
 /* Een gereserveerde naam (Mustafa) telt alleen met een extra handtekening van de beheersleutel. */
 async function nameOk(o) {
   if (!isReserved(o.name)) return true;
-  if (o.by === "admin") return true;
+  if (o.by === "admin" || Number(o.t) < RESERVED_SINCE) return true;
   return typeof o.as === "string" && verifyArr(roster.a, arrOf(o), o.as);
 }
 async function processObj(o, evTime) {

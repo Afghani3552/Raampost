@@ -483,6 +483,7 @@ async def main():
         await U.fill("#txt", "oud bericht"); await U.press("#txt", "Enter")
         check("vorige versie: B ontvangt bericht", await has_text(V, "oud bericht"))
         adminUrl = U.url
+        await asyncio.sleep(1.5)                             # de oude versie bewaart de geschiedenis na 150 ms
         shutil.copy(os.path.join(SITE, "index.html"), os.path.join(up, "index.html"))
         await U.goto(adminUrl); await U.reload()
         await V.reload()

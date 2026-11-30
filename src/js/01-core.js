@@ -11,6 +11,9 @@ const POST_MAX = 3800;            // ntfy.sh maakt van berichten boven 4096 byte
 const CACHE_MS = 12 * 3600e3;     // ntfy.sh bewaart berichten standaard 12 uur
 /* Namen die alleen een apparaat met de beheersleutel mag gebruiken. */
 const RESERVED_NAMES = ["mustafa"];
+/* Berichten van vóór de invoering van de gereserveerde naam (30 nov 2026, 15:00 UTC) hebben nog geen
+   beheerhandtekening. Die blijven gewoon zichtbaar, zodat oude geschiedenis niet verdwijnt. */
+const RESERVED_SINCE = Date.UTC(2026, 10, 30, 15, 0);
 
 /* ---------- opslag ---------- */
 const $ = id => document.getElementById(id);
