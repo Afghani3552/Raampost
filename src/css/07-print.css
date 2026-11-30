@@ -1,0 +1,25 @@
+/* print poster */
+#poster{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff!important;color:#000!important}
+  body>*:not(#poster){display:none!important}
+  #poster{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:210mm;height:296mm;padding:16mm;text-align:center;font-family:var(--ui);color:#000}
+  #poster .pm{width:26mm;height:26mm;border-radius:7mm;background:linear-gradient(180deg,#a033ff,#0a7cff);display:grid;place-items:center;margin-bottom:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #poster .pm svg{width:15mm;height:15mm}
+  #poster h1{font-size:46pt;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05}
+  #poster .sub{font-size:20pt;margin:4mm 0 10mm;color:#333}
+  #poster .q{width:130mm;height:130mm}
+  #poster .q svg{width:100%;height:100%}
+  #poster ol{margin:10mm 0 0;padding:0;list-style:none;font-size:15pt;line-height:1.7;color:#222}
+  #poster .foot{margin-top:8mm;font-size:10pt;color:#777}
+}
+@media (max-width:600px){
+  #list{padding:8px 10px 14px}
+  .bw{max-width:80%}
+  .nm{margin-left:46px}
+  .cmp{padding-left:10px;padding-right:10px}
+  .top{padding-left:12px;gap:10px}
+  .top .av{width:40px;height:40px;font-size:15px}
+}
+

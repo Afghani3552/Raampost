@@ -1,0 +1,35 @@
+<script>
+/* Voorbeeldversie in Claude: een nep-berichtenserver in de pagina zelf. Er gaat niets naar buiten. */
+(() => {
+  const NTFY = "https://ntfy.sh/";
+  const bus = new Map();
+  const T = t => { if (!bus.has(t)) bus.set(t, { events: [], subs: new Set() }); return bus.get(t); };
+  let n = 0;
+  class DemoES {
+    constructor(url) {
+      this.readyState = 0;
+      const m = String(url).match(/ntfy\.sh\/([^/?]+)\/sse/); this.topic = m ? m[1] : "";
+      setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen({}); const tt = T(this.topic); for (const ev of tt.events) this.emit(ev); tt.subs.add(this); }, 60);
+    }
+    emit(ev) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(ev) }); }
+    addEventListener() {}
+    close() { this.readyState = 2; T(this.topic).subs.delete(this); }
+  }
+  window.EventSource = DemoES;
+  const realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = async (url, opt = {}) => {
+    const u = String(url);
+    if (u.startsWith(NTFY)) {
+      const topic = u.slice(NTFY.length).split(/[/?]/)[0];
+      if (String(opt.method || "GET").toUpperCase() === "POST") {
+        const ev = { id: "demo" + (++n), time: Math.floor(Date.now() / 1000), event: "message", topic, message: String(opt.body || "") };
+        const tt = T(topic); tt.events.push(ev);
+        setTimeout(() => { for (const s of tt.subs) s.emit(ev); }, 120);
+        return new Response(JSON.stringify(ev), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return realFetch ? realFetch(url, opt) : Promise.reject(new Error("offline"));
+  };
+})();
+</script>

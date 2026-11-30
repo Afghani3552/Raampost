@@ -1,0 +1,14 @@
+/* beheerportaal en vastgezette mededeling */
+.pinned{position:sticky;top:0;z-index:3;margin:0 0 10px;align-items:flex-start;box-shadow:0 1px 0 var(--line)}
+.pinned .pin-ic{flex:none}
+.note.err{color:var(--red)}
+.pact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.mini.red{color:var(--red)}
+#portalDlg textarea{width:100%;min-height:64px;resize:vertical;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--fg)}
+#portalDlg textarea:focus{outline:none;border-color:var(--mut)}
+.pstat{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pstat span{color:var(--mut)}
+.pstat b{font-weight:600;text-align:right}
+.pstat b.pbad{color:var(--red)}
+#pAdminQrBox{margin-top:12px;display:grid;place-items:center}
+#pAdminQrBox svg{width:200px;height:200px;border-radius:8px}

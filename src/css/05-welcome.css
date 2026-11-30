@@ -1,0 +1,13 @@
+/* welcome */
+.welcome{flex:1;overflow-y:auto;display:grid;place-items:center;padding:32px 20px}
+.welcome-in{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.mark{width:84px;height:84px;border-radius:24px;background:var(--grad);display:grid;place-items:center;margin-bottom:18px}
+.mark svg{width:46px;height:46px}
+.welcome h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
+.welcome p{margin:8px 0 24px;color:var(--mut);font-size:15px;line-height:1.45}
+.steps{width:100%;margin-top:28px;display:flex;flex-direction:column;gap:16px;text-align:left}
+.step{display:flex;gap:14px;align-items:center}
+.step i{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;font-style:normal}
+.step b{display:block;font-size:14px;font-weight:600}
+.step span{font-size:13px;color:var(--mut)}
+

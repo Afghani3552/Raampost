@@ -1,0 +1,40 @@
+/* v3: offices, identity, management */
+.gav{position:relative;flex:none}
+.gav .av{position:absolute;border:2px solid var(--bg)}
+.gav .av:first-child{left:0;top:0}
+.gav .av:last-child{right:0;bottom:0}
+.top .gav{width:44px;height:44px}.top .gav .av{width:30px;height:30px;font-size:11px}
+.intro .gav{width:96px;height:96px;margin-bottom:12px}.intro .gav .av{width:66px;height:66px;font-size:22px;margin:0}
+.idcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.idcard .av{width:44px;height:44px;font-size:15px}
+.idcard .t{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.idcard .t span{font-size:12px;color:var(--mut)}
+.idcard .t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idcard .lock{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);margin-top:2px}
+.idcard .lock .ico{width:13px;height:13px}
+.sect{font-size:12px;font-weight:600;color:var(--mut);margin:18px 0 8px}
+.orow{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}
+.orow+.orow{border-top:1px solid var(--line)}
+.orow .av{width:40px;height:40px;font-size:14px}
+.orow .t{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.orow .t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .t span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .ib{width:36px;height:36px}
+.orow .ib .ico{width:20px;height:20px}
+.you{display:inline-block;font-size:11px;line-height:16px;font-weight:600;color:var(--mut);background:var(--other);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:text-bottom}
+.mini{min-height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;background:var(--other);color:var(--fg);white-space:nowrap}
+.mini.blue{background:var(--blue);color:#fff}
+.addrow{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;color:var(--blue);font-weight:600;font-size:14px;border-top:1px solid var(--line)}
+.addrow i{width:40px;height:40px;border-radius:50%;border:1px dashed var(--blue);display:grid;place-items:center;font-style:normal}
+.addrow .ico{width:20px;height:20px}
+.dh .back{position:absolute;left:4px;top:2px}
+.banner{display:flex;gap:10px;align-items:flex-start;background:rgba(237,73,86,.08);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;margin-bottom:8px}
+.banner.info{background:var(--other);color:var(--mut)}
+textarea:disabled{cursor:not-allowed}
+.adminbox{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--other);font-size:12px;color:var(--mut);line-height:1.45}
+.adminbox b{display:block;color:var(--fg);font-size:13px;margin-bottom:2px}
+.adminbox .mini{margin-top:10px;background:var(--bg)}
+
+.demobar{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:7px 16px;padding-top:max(7px,env(safe-area-inset-top));background:rgba(0,149,246,.1);color:var(--fg);font-size:12px;line-height:1.4;text-align:center}
+.demobar a{color:var(--blue);font-weight:600;text-decoration:none;white-space:nowrap}
+.demobar a:hover{text-decoration:underline}

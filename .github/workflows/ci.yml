@@ -1,0 +1,31 @@
+name: Bouwen en testen
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bouwen
+        run: python tools/build.py
+      - name: Gepubliceerde bestanden horen bij de bron
+        run: git diff --exit-code -- index.html site/
+      - name: P-256-rekenwerk
+        run: node tests/p256.test.mjs
+      - name: Testomgeving installeren
+        run: |
+          pip install playwright zxing-cpp pillow
+          python -m playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: python tests/e2e.py

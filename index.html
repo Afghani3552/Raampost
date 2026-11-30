@@ -382,6 +382,20 @@ textarea:disabled{cursor:not-allowed}
   .facade{padding:10px}
   .board{gap:5px}
 }
+/* beheerportaal en vastgezette mededeling */
+.pinned{position:sticky;top:0;z-index:3;margin:0 0 10px;align-items:flex-start;box-shadow:0 1px 0 var(--line)}
+.pinned .pin-ic{flex:none}
+.note.err{color:var(--red)}
+.pact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.mini.red{color:var(--red)}
+#portalDlg textarea{width:100%;min-height:64px;resize:vertical;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--fg)}
+#portalDlg textarea:focus{outline:none;border-color:var(--mut)}
+.pstat{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pstat span{color:var(--mut)}
+.pstat b{font-weight:600;text-align:right}
+.pstat b.pbad{color:var(--red)}
+#pAdminQrBox{margin-top:12px;display:grid;place-items:center}
+#pAdminQrBox svg{width:200px;height:200px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -483,6 +497,7 @@ textarea:disabled{cursor:not-allowed}
       <div class="idcard" id="joinCard"></div>
       <label class="lbl" for="jName">Je naam (mag leeg)</label>
       <input type="text" id="jName" maxlength="24" placeholder="Bijv. Sanne" autocomplete="nickname">
+      <p class="note err hidden" id="jErr" role="alert"></p>
       <p class="note">Je naam staat bij je berichten. Je kantoor komt uit de QR-code die je hebt gescand en kun je niet zelf wijzigen.</p>
     </div>
     <div class="dfoot"><button class="bp" type="submit">Begin met chatten</button></div>
@@ -501,6 +516,7 @@ textarea:disabled{cursor:not-allowed}
       </div>
       <label class="lbl" for="myName">Je naam (mag leeg)</label>
       <input type="text" id="myName" maxlength="24" placeholder="Bijv. Sanne" autocomplete="nickname">
+      <p class="note err hidden" id="setErr" role="alert"></p>
       <label class="sw">Geluid bij nieuwe berichten<input type="checkbox" id="sound"></label>
       <div id="setOffWrap"><div class="sect">In dit gesprek</div>
       <div id="setOffices"></div></div>
@@ -509,6 +525,7 @@ textarea:disabled{cursor:not-allowed}
     <div class="dfoot"><button class="bp" type="submit">Klaar</button></div>
     <div class="list">
       <button class="blue hidden" id="toManage" type="button">Kantoren en QR-codes beheren</button>
+      <button class="blue" id="homeBtn" type="button">Op beginscherm zetten</button>
       <button class="blue" id="clearBtn" type="button">Wis geschiedenis op dit apparaat</button>
     </div>
   </form>
@@ -526,6 +543,37 @@ textarea:disabled{cursor:not-allowed}
       Hiermee beheer je dit gesprek vanaf een ander apparaat. Bewaar hem veilig en deel hem niet: wie hem heeft, kan kantoren toevoegen en verwijderen.
       <div><button class="mini" id="copyAdmin" type="button">Kopieer beheerderslink</button></div>
     </div>
+  </div>
+</dialog>
+
+<!-- Beheerportaal: alleen voor Mustafa op een apparaat met de beheersleutel -->
+<dialog id="portalDlg">
+  <div class="dh" tabindex="-1" autofocus>Beheerportaal<button class="ib x" id="portalX" type="button" aria-label="Sluiten"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db">
+    <p class="lead">Alleen zichtbaar voor Mustafa, op een apparaat met de beheersleutel. Wat je hier verandert, geldt voor iedereen in het gesprek.</p>
+    <div class="sect">Status</div>
+    <div id="pStatus"></div>
+    <div class="sect">Kantoren en QR-codes</div>
+    <div id="pOffices"></div>
+    <button class="addrow" id="pAdd" type="button"><i><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Kantoor toevoegen</button>
+    <div class="sect">Mededeling bovenaan het gesprek</div>
+    <textarea id="pPin" maxlength="280" rows="2" placeholder="Bijv. Vrijdag 16:00 borrel op het dak" aria-label="Mededeling"></textarea>
+    <div class="pact"><button class="mini blue" id="pPinSave" type="button">Vastzetten</button><button class="mini" id="pPinClear" type="button">Weghalen</button></div>
+    <div class="sect">Gesprek</div>
+    <label class="lbl" for="pTitle">Naam van het gesprek (leeg laten = namen van de kantoren)</label>
+    <input type="text" id="pTitle" maxlength="40" placeholder="Bijv. Raampost Zuidas">
+    <div class="pact"><button class="mini blue" id="pTitleSave" type="button">Naam opslaan</button></div>
+    <label class="sw">Dagelijkse uitdaging voor iedereen<input type="checkbox" id="pDaily"></label>
+    <div class="sect">Moderatie</div>
+    <p class="note">Een los bericht verwijder je door het ingedrukt te houden (of rechts te klikken) en "Verwijderen voor iedereen" te kiezen.</p>
+    <div class="pact"><button class="mini red" id="pClear" type="button">Alle berichten wissen voor iedereen</button></div>
+    <div class="adminbox">
+      <b>Beheersleutel <span id="pSaved"></span></b>
+      Met de beheerlink of beheer-QR open je dit portaal op een tweede apparaat. Bewaar hem op een veilige plek (bijvoorbeeld in een wachtwoordkluis) en deel hem met niemand: wie hem heeft, is beheerder.
+      <div class="pact"><button class="mini" id="pAdminQr" type="button">Toon beheer-QR</button><button class="mini" id="pAdminCopy" type="button">Kopieer beheerlink</button></div>
+      <div id="pAdminQrBox" class="hidden"></div>
+    </div>
+    <p class="note">De naam Mustafa is gereserveerd. Berichten met die naam tellen alleen als ze ook met de beheersleutel zijn ondertekend. Versie <span id="pVer"></span>.</p>
   </div>
 </dialog>
 
@@ -625,19 +673,35 @@ var ChessLib=(()=>{var ue=Object.defineProperty;var ts=Object.getOwnPropertyDesc
 <script>
 {
 "use strict";
+/* ---------- configuratie ---------- */
 const SERVER = "https://ntfy.sh";
-const DEMO = false; /*%%DEMOFLAG%%*/
-const LIVE_URL = "https://afghani3552.github.io/Raampost/";
+const DEMO = false;
+const APP_VERSION = "v2468ec0e";
+/* V1: zodra de app op een eigen adres staat (bijv. https://raampost.pages.dev/), vul je dat hier in.
+   Oude adressen sturen bezoekers dan door, inclusief hun kantoor- en beheersleutel. */
+const CANONICAL_URL = "";
+const LIVE_URL = CANONICAL_URL || "https://afghani3552.github.io/Raampost/";
 const MAX_LEN = 500, HIST_MAX = 600, GROUP_MS = 5 * 60e3, SEP_MS = 20 * 60e3, MAX_OFFICES = 12;
+const POST_MAX = 3800;            // ntfy.sh maakt van berichten boven 4096 bytes een bijlage
+const CACHE_MS = 12 * 3600e3;     // ntfy.sh bewaart berichten standaard 12 uur
+/* Namen die alleen een apparaat met de beheersleutel mag gebruiken. */
+const RESERVED_NAMES = ["mustafa"];
+
+/* ---------- opslag ---------- */
 const $ = id => document.getElementById(id);
 const memStore = new Map();
-let lsOk = true; try { localStorage.setItem("rp.t", "1"); localStorage.removeItem("rp.t"); } catch (e) { lsOk = false; }
+let lsOk = true; try { localStorage.setItem("rp.t", "1"); lsOk = localStorage.getItem("rp.t") === "1"; localStorage.removeItem("rp.t"); } catch (e) { lsOk = false; }
 const store = {
   get(k, d) { try { let v = null; if (lsOk) try { v = localStorage.getItem(k); } catch (e) {} if (v == null && memStore.has(k)) v = memStore.get(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { const s = JSON.stringify(v); if (lsOk) try { localStorage.setItem(k, s); memStore.delete(k); return; } catch (e) {} memStore.set(k, s); },
+  set(k, v) { const s = JSON.stringify(v); if (lsOk) try { localStorage.setItem(k, s); memStore.delete(k); return true; } catch (e) {} memStore.set(k, s); return false; },
   del(k) { memStore.delete(k); try { localStorage.removeItem(k); } catch (e) {} }
 };
+/* true als een waarde echt in localStorage staat (en een herlaadbeurt overleeft) */
+function persisted(k) { if (!lsOk) return false; try { return localStorage.getItem(k) != null; } catch (e) { return false; } }
 function setUrl(u) { if (DEMO) return; try { history.replaceState(null, "", u); } catch (e) {} }
+const baseUrl = () => location.href.split("#")[0].split("?")[0];
+
+/* ---------- hulpjes ---------- */
 const te = new TextEncoder(), td = new TextDecoder();
 const b64u = {
   to(u8) { let s = ""; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
@@ -657,22 +721,74 @@ const I_HEART = "M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.6 5c2.1 0 3.5 1.2 4.4 2.6h.
 const I_MORE = "M5 12h.01M12 12h.01M19 12h.01";
 const I_QR = "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3";
 const I_LOCK = "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z";
-const RE_KEY = /^[A-Za-z0-9_-]{22}$/, RE_PACK = /^[A-Za-z0-9_-]{128}$/, RE_OID = /^[A-Za-z0-9_-]{4,12}$/;
+/* 22 tekens = 16 bytes; sleutels: 43 tekens (32 bytes, linkversie 4) of 128 tekens (96 bytes, versie 3) */
+const RE_KEY = /^[A-Za-z0-9_-]{22}$/, RE_SECRET = /^(?:[A-Za-z0-9_-]{43}|[A-Za-z0-9_-]{128})$/, RE_OID = /^[A-Za-z0-9_-]{4,12}$/;
+const normName = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+const isReserved = name => RESERVED_NAMES.includes(normName(name));
 
-/* ---------- signatures (ECDSA P-256) ---------- */
+/* fouten die nergens worden opgevangen: niet stil laten verdwijnen */
+addEventListener("unhandledrejection", e => { console.warn("Raampost:", e.reason); });
+addEventListener("error", e => { console.warn("Raampost:", e.message); });
+
+/* ---------- handtekeningen (ECDSA P-256) ---------- */
 const EC = { name: "ECDSA", namedCurve: "P-256" }, SIG = { name: "ECDSA", hash: "SHA-256" };
+
+/* Een kantoor- of beheersleutel reist in de link als alleen het geheime getal d (32 bytes, 43 tekens).
+   Het openbare deel (x, y) = d·G rekenen we hier zelf uit, zodat de QR-code veel kleiner kan.
+   Het is dezelfde sleutel als voorheen: alleen de verpakking in de link is korter. */
+const P256 = (() => {
+  const p = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+  const n = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+  const G = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n, 1n];
+  const mod = a => { a %= p; return a < 0n ? a + p : a; };
+  const pow = (b, e) => { let r = 1n; b = mod(b); while (e > 0n) { if (e & 1n) r = r * b % p; b = b * b % p; e >>= 1n; } return r; };
+  const dbl = P => {
+    const [X, Y, Z] = P; if (Z === 0n || Y === 0n) return [0n, 1n, 0n];
+    const YY = Y * Y % p, S = 4n * X * YY % p, ZZ = Z * Z % p, M = 3n * mod(X - ZZ) * (X + ZZ) % p;
+    const X3 = mod(M * M - 2n * S);
+    return [X3, mod(M * (S - X3) - 8n * YY * YY), 2n * Y * Z % p];
+  };
+  const add = (P, Q) => {
+    if (P[2] === 0n) return Q; if (Q[2] === 0n) return P;
+    const [X1, Y1, Z1] = P, [X2, Y2, Z2] = Q, Z1Z1 = Z1 * Z1 % p, Z2Z2 = Z2 * Z2 % p;
+    const U1 = X1 * Z2Z2 % p, U2 = X2 * Z1Z1 % p, S1 = Y1 * Z2 % p * Z2Z2 % p, S2 = Y2 * Z1 % p * Z1Z1 % p;
+    if (U1 === U2) return S1 === S2 ? dbl(P) : [0n, 1n, 0n];
+    const H = mod(U2 - U1), R = mod(S2 - S1), HH = H * H % p, HHH = H * HH % p, V = U1 * HH % p;
+    const X3 = mod(R * R - HHH - 2n * V);
+    return [X3, mod(R * (V - X3) - S1 * HHH), Z1 * Z2 % p * H % p];
+  };
+  const big = u8 => BigInt("0x" + (hex(u8) || "0"));
+  const bytes = x => { const h = x.toString(16).padStart(64, "0"); const u = new Uint8Array(32); for (let i = 0; i < 32; i++) u[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return u; };
+  function pub(d32) {
+    const d = big(d32); if (d <= 0n || d >= n) throw new Error("key");
+    let R = [0n, 1n, 0n];
+    for (let i = 255; i >= 0; i--) { R = dbl(R); if ((d >> BigInt(i)) & 1n) R = add(R, G); }
+    const zi = pow(R[2], p - 2n), zi2 = zi * zi % p;
+    return [bytes(R[0] * zi2 % p), bytes(R[1] * zi2 % p * zi % p)];
+  }
+  return { pub };
+})();
+
 async function genKey() {
   const kp = await crypto.subtle.generateKey(EC, true, ["sign", "verify"]);
   const j = await crypto.subtle.exportKey("jwk", kp.privateKey);
   const pub = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
-  return { priv: kp.privateKey, pub: b64u.to(pub), packed: b64u.to(cat(b64u.from(j.d), b64u.from(j.x), b64u.from(j.y))) };
+  return { priv: kp.privateKey, pub: b64u.to(pub), seed: b64u.to(b64u.from(j.d)) };
 }
-async function loadKey(packed) {
-  const u = b64u.from(packed);
-  if (u.length !== 96) throw new Error("key");
-  const jwk = { kty: "EC", crv: "P-256", d: b64u.to(u.slice(0, 32)), x: b64u.to(u.slice(32, 64)), y: b64u.to(u.slice(64)), ext: true };
+const keyCache = new Map();
+/* Laadt een sleutel uit de link of de opslag: 43 tekens (alleen d) of 128 tekens (oude vorm d‖x‖y). */
+async function loadKey(secret) {
+  if (keyCache.has(secret)) return keyCache.get(secret);
+  const u = b64u.from(secret);
+  let d, x, y;
+  if (u.length === 32) { d = u; [x, y] = P256.pub(u); }
+  else if (u.length === 96) { d = u.slice(0, 32); x = u.slice(32, 64); y = u.slice(64); }
+  else throw new Error("key");
+  const jwk = { kty: "EC", crv: "P-256", d: b64u.to(d), x: b64u.to(x), y: b64u.to(y), ext: true };
   const priv = await crypto.subtle.importKey("jwk", jwk, EC, false, ["sign"]);
-  return { priv, pub: b64u.to(cat(new Uint8Array([4]), u.slice(32))), packed };
+  const k = { priv, pub: b64u.to(cat(new Uint8Array([4]), x, y)), seed: b64u.to(d) };
+  keyCache.set(secret, k);
+  return k;
 }
 const pubCache = new Map();
 async function pubKey(b) { let k = pubCache.get(b); if (!k) { k = await crypto.subtle.importKey("raw", b64u.from(b), EC, false, ["verify"]); pubCache.set(b, k); } return k; }
@@ -683,6 +799,7 @@ async function verifyArr(pub, arr, sig) {
 }
 async function adminHash(pubB64) { return b64u.to((await shaB(b64u.from(pubB64))).slice(0, 16)); }
 const rosterArr = r => ["roster", r.v, r.t, r.a, JSON.stringify(r.offices)];
+const cfgArr = c => ["cfg", c.v, c.t, c.a, c.c];
 function arrOf(o) {
   if (o.k === "msg") return ["msg", o.id, o.o, o.name, o.text, o.t, o.by];
   if (o.k === "react") return ["react", o.id, o.o, o.v, o.t, o.by];
@@ -706,14 +823,16 @@ function groupAv(ids) {
 /* ---------- state ---------- */
 let room = null;                 // {key, ah, topic, aes}
 let roster = null, rosterRaw = null;
+let cfg = null, cfgRaw = null;   // gespreksinstellingen van de beheerder (titel, mededeling, uitdaging aan/uit)
 let me = { office: "", name: "", seen: 0 };
-let admin = null;                // {key:{priv,pub,packed}, offices:{id:packed}}
-const officeKeys = new Map();    // id -> {priv,pub,packed}
+let admin = null;                // {key:{priv,pub,seed}, offices:{id:seed}, saved:bool}
+const officeKeys = new Map();    // id -> {priv,pub,seed}
 const msgs = new Map(), deleted = new Map(), reacts = new Map();
+const delObjs = new Map();       // id -> ondertekend verwijderbericht (om door te kunnen geven)
 let pending = [];
 let prefs = store.get("rp.prefs", { sound: true });
 let es = null, connStatus = "connecting", retry = 0, retryTimer = 0, lastSeen = 0, connectedAt = 0;
-let rosterSeenAt = 0, lastRebroadcast = 0;
+let rosterSeenAt = 0, cfgSeenAt = 0, lastRebroadcast = 0;
 let unread = 0, rendered = new Set(), firstRender = true, winDraft = "", winOpen = false;
 const baseTitle = document.title;
 const K = s => "rp3." + s + "." + room.topic;
@@ -736,6 +855,16 @@ function sanitizeRoster(r) {
   };
 }
 function setRoster(raw) { rosterRaw = raw; roster = sanitizeRoster(raw); if (admin && !office(me.office) && activeOffices()[0]) { me.office = activeOffices()[0].id; saveMe(); } }
+
+/* gespreksinstellingen: alleen geldig met een handtekening van de beheersleutel */
+function sanitizeCfg(raw) {
+  let c = {}; try { c = JSON.parse(raw.c) || {}; } catch (e) {}
+  const pin = c.pin && typeof c.pin === "object" ? { text: clip(c.pin.text, 280), t: Number(c.pin.t) || 0 } : null;
+  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0 };
+}
+function setCfg(raw) { cfgRaw = raw; cfg = sanitizeCfg(raw); }
+const dailyOn = () => !cfg || cfg.daily;
+
 function signer() {
   const k = officeKeys.get(me.office);
   const ak = activeKeyOf(me.office);
@@ -752,8 +881,12 @@ function idProblem() {
   if (!signer()) return "De QR-code van jouw kantoor is vernieuwd. Scan de nieuwe code om weer te kunnen chatten.";
   return "";
 }
+/* Het beheerportaal: alleen met de beheersleutel op dit apparaat én de naam Mustafa. */
+const canPortal = () => !!admin && isReserved(me.name);
+/* Een gereserveerde naam mag alleen een apparaat met de beheersleutel gebruiken. */
+const nameAllowed = name => !isReserved(name) || !!admin;
 const saveMe = () => room && store.set(K("me"), me);
-const saveAdmin = () => room && admin && store.set(K("admin"), { k: admin.key.packed, offices: admin.offices });
+const saveAdmin = () => room && admin && store.set(K("admin"), { k: admin.key.seed, offices: admin.offices, saved: !!admin.saved });
 
 /* ---------- crypto: room ---------- */
 async function seal(obj) {
@@ -771,7 +904,7 @@ async function unseal(str) {
 }
 async function topicOf(key) { return "raampost3_" + hex(await sha("raampost3/topic/" + key)).slice(0, 40); }
 
-/* ---------- persistence ---------- */
+/* ---------- opslag op dit apparaat ---------- */
 let persistTimer = 0;
 const byTime = (x, y) => (x.t - y.t) || (x.id < y.id ? -1 : 1);
 function persist() {
@@ -781,11 +914,27 @@ function persist() {
     const list = [...msgs.values()].sort(byTime).slice(-HIST_MAX);
     const keep = new Set(list.map(m => m.id));
     const rx = {}; for (const [id, v] of reacts) if (keep.has(id)) rx[id] = v;
-    store.set(K("h"), { msgs: list, del: [...deleted].slice(-HIST_MAX), rx, roster: rosterRaw });
+    const dx = [...delObjs.values()].filter(o => keep.has(o.id)).slice(-200);
+    store.set(K("h"), { msgs: list, del: [...deleted].slice(-HIST_MAX), dx, rx, roster: rosterRaw, cfg: cfgRaw });
   }, 150);
 }
 
-/* ---------- incoming ---------- */
+/* Wachtrij met nog te versturen berichten. Blijft bewaard, zodat niets verloren gaat bij een
+   herlaadbeurt, een wegvallende verbinding of een bereikte daglimiet. */
+let outbox = [];                 // [{id, obj, mid, tries, next, t}]
+const saveOutbox = () => room && store.set(K("out"), outbox);
+
+/* Wanneer was dit apparaat voor het laatst verbonden? Nodig om te weten of er berichten gemist
+   kunnen zijn die al van de server verdwenen zijn (na 12 uur). */
+let lastLive = 0, liveAtOpen = 0;
+function touchLive() { const now = Date.now(); if (now - lastLive > 60e3) { lastLive = now; if (room) store.set(K("live"), now); } }
+
+/* ---------- binnenkomende berichten ---------- */
+/* Alles wat binnenkomt gaat door één wachtrij, in de volgorde van de server. Zo kan een oudere
+   kantorenlijst nooit een nieuwere overschrijven doordat de controle toevallig eerder klaar is. */
+let inQ = Promise.resolve();
+const enqueueIn = fn => (inQ = inQ.then(fn).catch(e => console.warn("Raampost:", e)));
+
 async function handleRoster(r, evTime) {
   const v = Number(r.v);
   if (!Number.isInteger(v) || v < 1) return null;
@@ -796,11 +945,23 @@ async function handleRoster(r, evTime) {
   }
   if (typeof r.a !== "string" || await adminHash(r.a).catch(() => "") !== room.ah) return null;
   if (!Array.isArray(r.offices) || !(await verifyArr(r.a, rosterArr(r), r.sig))) return null;
-  setRoster(r);
+  if (roster && v <= roster.v) return null;          // intussen al een nieuwere binnen
+  setRoster({ k: "roster", v, t: r.t, a: r.a, offices: r.offices, sig: r.sig });
   if (evTime) rosterSeenAt = Math.max(rosterSeenAt, evTime);
   const p = pending; pending = [];
   for (const [o, t] of p) await processObj(o, t);
-  return { changed: true };
+  return { changed: true, roster: true };
+}
+async function handleCfg(c, evTime) {
+  const v = Number(c.v);
+  if (!Number.isInteger(v) || v < 1 || typeof c.c !== "string" || c.c.length > 2000) return null;
+  if (cfg && v <= cfg.v) { if (v === cfg.v && evTime) cfgSeenAt = Math.max(cfgSeenAt, evTime); return null; }
+  if (typeof c.a !== "string" || await adminHash(c.a).catch(() => "") !== room.ah) return null;
+  if (!(await verifyArr(c.a, cfgArr(c), c.sig))) return null;
+  if (cfg && v <= cfg.v) return null;
+  setCfg({ k: "cfg", v, t: Number(c.t) || 0, a: c.a, c: c.c, sig: c.sig });
+  if (evTime) cfgSeenAt = Math.max(cfgSeenAt, evTime);
+  return { changed: true, cfg: true };
 }
 async function verifyObj(o) {
   const arr = arrOf(o); if (!arr) return false;
@@ -812,16 +973,32 @@ async function verifyObj(o) {
   for (const k of off.keys) { if (k.u && t > k.u) continue; if (await verifyArr(k.p, arr, o.sig)) return true; }
   return false;
 }
+/* Een gereserveerde naam (Mustafa) telt alleen met een extra handtekening van de beheersleutel. */
+async function nameOk(o) {
+  if (!isReserved(o.name)) return true;
+  if (o.by === "admin") return true;
+  return typeof o.as === "string" && verifyArr(roster.a, arrOf(o), o.as);
+}
 async function processObj(o, evTime) {
+  if (!o || typeof o !== "object") return null;
   if (o.k === "roster") return handleRoster(o, evTime);
-  if (o.k === "scores") {
-    if (!Array.isArray(o.l) || o.l.length > 12) return null;
+  if (o.k === "cfg") return handleCfg(o, evTime);
+  if (o.k === "need") return handleNeed(o, evTime);
+  if (o.k === "hist" || o.k === "scores") {
+    const l = o.k === "hist" ? o.l : o.l;
+    if (!Array.isArray(l) || l.length > 80) return null;
+    if (o.k === "hist" && typeof o.re === "string") answered.add(o.re);
     let any = null;
-    for (const x of o.l) if (x && typeof x === "object" && x.k === "score") { const r = await processObj(x, evTime); if (r) any = r; }
+    for (const x of l) if (x && typeof x === "object" && x.k !== "hist" && x.k !== "scores" && x.k !== "need") {
+      if (o.k === "scores" && x.k !== "score") continue;
+      const r = await processObj(x, o.k === "scores" ? evTime : 0);
+      if (r) any = { ...(any || {}), ...r, msg: undefined, changed: true };
+    }
     return any;
   }
   if (!roster) { if (pending.length < 2000) pending.push([o, evTime]); return null; }
   if (!(await verifyObj(o))) return null;
+  if ((o.k === "msg" || o.k === "score") && !(await nameOk(o))) return null;
   if (o.k === "score") {
     const key = o.d + "|" + o.p;
     if (evTime) feedSeen.set(key, Math.max(feedSeen.get(key) || 0, evTime));
@@ -831,17 +1008,22 @@ async function processObj(o, evTime) {
 }
 function ingest(o) {
   if (o.k === "msg") {
-    const m = { id: clip(o.id, 40), o: String(o.o), name: clip(o.name, 24), text: clip(o.text, MAX_LEN), t: Number(o.t), st: "ok" };
-    if (!m.id || !m.text) return null;
+    const m = { id: clip(o.id, 40), o: String(o.o), name: clip(o.name, 24), text: clip(o.text, MAX_LEN), t: Number(o.t), st: "ok", by: o.by, sig: o.sig };
+    if (o.as) m.as = o.as;
+    if (!m.id || !m.text || m.text !== o.text || m.name !== o.name) return null;
     const ex = msgs.get(m.id);
-    if (ex) { if (ex.st !== "ok") { ex.st = "ok"; return { changed: true }; } return null; }
+    if (ex) {
+      if (!ex.sig) { ex.by = m.by; ex.sig = m.sig; if (m.as) ex.as = m.as; }
+      if (ex.st !== "ok") { ex.st = "ok"; return { changed: true }; }
+      return null;
+    }
     msgs.set(m.id, m);
     return { changed: true, msg: m };
   }
   if (o.k === "del") {
     const id = clip(o.id, 40), by = o.by === "admin" ? "admin" : String(o.o);
     if (!id || deleted.get(id) === by) return null;
-    if (!deleted.has(id) || by === "admin") deleted.set(id, by);
+    if (!deleted.has(id) || by === "admin") { deleted.set(id, by); delObjs.set(id, o); }
     return { changed: true };
   }
   if (o.k === "react") {
@@ -853,78 +1035,164 @@ function ingest(o) {
   }
   return null;
 }
-const isDeleted = m => { const by = deleted.get(m.id); return by === "admin" || (by && by === m.o); };
+const isDeleted = m => { const by = deleted.get(m.id); return by === "admin" || (by && by === m.o) || (cfg && cfg.clr && m.t <= cfg.clr); };
 
-/* ---------- connection ---------- */
+async function handleEvent(data) {
+  let ev; try { ev = JSON.parse(data); } catch (_) { return; }
+  if (ev.event && ev.event !== "message") return;
+  const secs = Number(ev.time) || 0;
+  if (secs) sinceTs = Math.max(sinceTs, secs);
+  const o = await unseal(ev.message);
+  if (!o) return;
+  const r = await processObj(o, secs * 1000);
+  if (r) afterChange(r);
+}
+function afterChange(r) {
+  if (r.msg && r.msg.o !== me.office && r.msg.t > connectedAt - 15000) notify();
+  if (r.score) persistScores();
+  persist(); scheduleRender();
+}
+
+/* ---------- verbinding met de berichtenserver ---------- */
+let sinceTs = 0;                 // tijd (seconden) van het nieuwste event dat deze pagina zag
+let watchdog = 0;
 function setStatus(s) { connStatus = s; $("dot").className = "dot" + (s === "online" ? " on" : s === "offline" ? " off" : ""); renderHeader(); updateHint(); }
 function connect() {
   clearTimeout(retryTimer);
   if (es) { es.close(); es = null; }
+  if (!room) return;
   if (!navigator.onLine) { setStatus("offline"); return; }
   setStatus("connecting");
   connectedAt = Date.now();
-  try { es = new EventSource(SERVER + "/" + room.topic + "/sse?since=all"); }
+  /* Eerste keer: alles wat de server nog heeft (12 uur). Daarna alleen wat er sinds het laatst
+     geziene event bij kwam, met twee minuten overlap. Dubbele berichten worden genegeerd. */
+  const since = sinceTs ? String(Math.max(1, sinceTs - 120)) : "all";
+  let mine;
+  try { mine = es = new EventSource(SERVER + "/" + room.topic + "/sse?since=" + since); }
   catch (e) { scheduleRetry(); return; }
-  const touch = () => { lastSeen = Date.now(); if (connStatus !== "online") { retry = 0; setStatus("online"); } };
-  es.addEventListener("open", touch);
-  es.addEventListener("keepalive", touch);
-  es.onopen = touch;
-  es.onmessage = async e => {
-    touch();
-    let ev; try { ev = JSON.parse(e.data); } catch (_) { return; }
-    if (ev.event && ev.event !== "message") return;
-    const o = await unseal(ev.message);
-    if (!o) return;
-    const r = await processObj(o, (Number(ev.time) || 0) * 1000);
-    if (!r) return;
-    if (r.msg && r.msg.o !== me.office && r.msg.t > connectedAt - 15000) notify();
-    if (r.score) persistScores();
-    persist(); scheduleRender();
+  const touch = () => {
+    if (es !== mine) return;
+    lastSeen = Date.now(); touchLive();
+    if (connStatus !== "online") { retry = 0; setStatus("online"); flushOutbox(); setTimeout(needCheck, 4000); }
   };
-  es.onerror = () => { if (!es) return; if (es.readyState === 2) scheduleRetry(); else setStatus("connecting"); };
+  mine.addEventListener("open", touch);
+  mine.addEventListener("keepalive", touch);
+  mine.onopen = touch;
+  mine.onmessage = e => { touch(); const data = e.data; enqueueIn(() => handleEvent(data)); };
+  /* Bij een fout zelf opnieuw verbinden (met oplopende wachttijd), zodat de browser niet steeds
+     de hele geschiedenis opnieuw ophaalt. */
+  mine.onerror = () => { if (es === mine) scheduleRetry(); };
   setTimeout(() => maybeRebroadcast(false), 5000 + Math.random() * 6000);
   setTimeout(rebroadcastScores, 9000 + Math.random() * 9000);
 }
 function scheduleRetry() {
   if (es) { es.close(); es = null; }
+  clearTimeout(retryTimer);
   setStatus(navigator.onLine ? "connecting" : "offline");
+  if (!navigator.onLine) return;
   retry = Math.min(retry + 1, 6);
-  retryTimer = setTimeout(connect, 1000 * Math.pow(2, retry) + Math.random() * 500);
+  retryTimer = setTimeout(connect, Math.min(60e3, 1000 * Math.pow(2, retry)) + Math.random() * 1000);
 }
-function maybeRebroadcast(force) {
-  if (!room || !rosterRaw || connStatus !== "online") return;
-  const now = Date.now();
-  if (now - lastRebroadcast < 10 * 60e3) return;
-  if (!force && now - rosterSeenAt < 6 * 3600e3) return;
-  lastRebroadcast = now;
-  post(rosterRaw).then(() => { rosterSeenAt = Date.now(); }).catch(() => {});
-}
-setInterval(() => { if (room && es && connStatus === "online" && Date.now() - lastSeen > 100000) connect(); }, 20000);
+/* De server stuurt elke 45 seconden een teken van leven. Blijft dat uit, dan is de verbinding
+   stilletjes weggevallen (vaak na slaapstand of bij wisselend netwerk). */
+watchdog = setInterval(() => { if (room && es && connStatus === "online" && Date.now() - lastSeen > 80e3) connect(); }, 15e3);
 setInterval(() => maybeRebroadcast(false), 15 * 60e3);
-addEventListener("online", () => { if (!room) return; connect(); for (const m of msgs.values()) if (m.st === "failed") deliver(m); });
-addEventListener("offline", () => room && setStatus("offline"));
+addEventListener("online", () => { if (!room) return; connect(); flushOutbox(); });
+addEventListener("offline", () => { if (room) { if (es) { es.close(); es = null; } setStatus("offline"); } });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) { unread = 0; document.title = baseTitle; if (room && (!es || es.readyState === 2)) connect(); }
+  if (document.hidden) return;
+  unread = 0; document.title = baseTitle;
+  if (!room) return;
+  if (!es || Date.now() - lastSeen > 30e3) connect();
+  flushOutbox();
 });
 
-/* ---------- outgoing ---------- */
+/* ---------- versturen ---------- */
+let limitUntil = 0;              // daglimiet van de server bereikt: tot dit moment niets proberen
+const limited = () => Date.now() < limitUntil;
 async function post(obj) {
+  if (limited()) { const e = new Error("limit"); e.limit = true; throw e; }
   const body = await seal(obj);
-  const r = await fetch(SERVER + "/" + room.topic, { method: "POST", body });
-  if (r.status === 429) { const e = new Error("limit"); e.limit = true; throw e; }
+  if (body.length > POST_MAX) { const e = new Error("too big"); e.fatal = true; throw e; }
+  let r;
+  try { r = await fetch(SERVER + "/" + room.topic, { method: "POST", body }); }
+  catch (err) { const e = new Error("network"); e.net = true; throw e; }
+  if (r.status === 429) { limitUntil = Date.now() + 15 * 60e3; updateHint(); const e = new Error("limit"); e.limit = true; throw e; }
+  if (r.status === 413 || r.status === 400) { const e = new Error("http " + r.status); e.fatal = true; throw e; }
   if (!r.ok) throw new Error("http " + r.status);
+}
+/* Verdeelt een lijst objecten over zo min mogelijk berichten die onder de serverlimiet blijven. */
+function chunks(list, wrap, max = 40) {
+  const out = []; let cur = [];
+  const size = l => 4 + Math.ceil((te.encode(JSON.stringify(wrap(l))).length + 28) / 3) * 4;   // "rp3." + base64(iv + json + tag)
+  for (const x of list) {
+    if (cur.length && (size(cur.concat([x])) > POST_MAX - 200 || cur.length >= max)) { out.push(cur); cur = []; }
+    cur.push(x);
+  }
+  if (cur.length) out.push(cur);
+  return out.filter(c => size(c) <= POST_MAX);
 }
 async function signObj(obj) {
   const s = signer(); if (!s) { const e = new Error("noid"); e.noid = true; throw e; }
   obj.by = s.by; obj.sig = await signArr(s.priv, arrOf(obj));
+  /* de gereserveerde naam krijgt een tweede handtekening van de beheersleutel */
+  if ((obj.k === "msg" || obj.k === "score") && isReserved(obj.name)) {
+    if (!admin) { const e = new Error("noid"); e.noid = true; throw e; }
+    if (obj.by !== "admin") obj.as = await signArr(admin.key.priv, arrOf(obj));
+  }
   return obj;
 }
-async function postSigned(obj) { await post(await signObj(obj)); }
+
+/* ---------- wachtrij ---------- */
+let flushing = false, flushTimer = 0;
+function queue(obj, mid) {
+  outbox.push({ id: newId(), obj, mid: mid || "", tries: 0, next: 0, t: Date.now() });
+  saveOutbox(); flushOutbox();
+}
+const backoff = n => Math.min(5 * 60e3, 2000 * Math.pow(2, n)) + Math.random() * 1000;
+function markMsg(mid, st) { const m = mid && msgs.get(mid); if (m && m.st !== "ok") { m.st = st; persist(); scheduleRender(); } }
+function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flushOutbox, Math.max(500, ms)); }
+async function flushOutbox() {
+  if (flushing || !room || !outbox.length) return;
+  if (!navigator.onLine) return;
+  if (limited()) { scheduleFlush(limitUntil - Date.now() + 1000); return; }
+  flushing = true;
+  try {
+    while (outbox.length && room) {
+      const it = outbox[0];
+      if (Date.now() < it.next) { scheduleFlush(it.next - Date.now()); break; }
+      try {
+        await post(it.obj);
+        outbox.shift(); saveOutbox();
+        markMsg(it.mid, "sent");
+        if (it.obj.k === "score") feedSeen.set(it.obj.d + "|" + it.obj.p, Date.now());
+        if (it.obj.k === "roster") rosterSeenAt = Date.now();
+        if (it.obj.k === "cfg") cfgSeenAt = Date.now();
+      } catch (e) {
+        if (e.fatal || Date.now() - it.t > 3 * 864e5) { outbox.shift(); saveOutbox(); markMsg(it.mid, "failed"); continue; }
+        if (e.limit) { markMsg(it.mid, "limit"); for (const x of outbox) if (x.mid) markMsg(x.mid, "limit"); scheduleFlush(limitUntil - Date.now() + 1000); break; }
+        it.tries++; it.next = Date.now() + backoff(it.tries); saveOutbox();
+        markMsg(it.mid, "retry");
+        scheduleFlush(it.next - Date.now());
+        break;
+      }
+    }
+  } finally { flushing = false; }
+}
+setInterval(() => { if (outbox.length) flushOutbox(); }, 30e3);
+function retryNow(mid) {
+  const it = outbox.find(x => x.mid === mid);
+  if (it) { it.next = 0; limitUntil = 0; markMsg(mid, "pending"); flushOutbox(); return; }
+  const m = msgs.get(mid); if (m) deliver(m);
+}
+
+/* ---------- chat ---------- */
 function sendText(text) {
   text = clip(text, MAX_LEN);
   if (!text) return false;
   const prob = idProblem();
   if (prob) { flashHint(prob); return false; }
+  if (!nameAllowed(me.name)) { flashHint("De naam " + me.name + " is gereserveerd. Kies in Gegevens een andere naam."); return false; }
   const m = { id: newId(), o: me.office, name: me.name, text, t: Date.now(), st: "pending" };
   msgs.set(m.id, m);
   persist(); render({ forceBottom: true });
@@ -933,13 +1201,16 @@ function sendText(text) {
 }
 async function deliver(m) {
   m.st = "pending"; scheduleRender();
-  try { await postSigned({ k: "msg", id: m.id, o: m.o, name: m.name, text: m.text, t: m.t }); if (m.st !== "ok") m.st = "sent"; }
-  catch (e) { if (m.st !== "ok") m.st = e.limit ? "limit" : "failed"; if (e.noid) flashHint(idProblem() || "Je kunt nu niet versturen."); }
+  try {
+    const obj = await signObj({ k: "msg", id: m.id, o: m.o, name: m.name, text: m.text, t: m.t });
+    m.by = obj.by; m.sig = obj.sig; if (obj.as) m.as = obj.as;
+    queue(obj, m.id);
+  } catch (e) { m.st = "failed"; if (e.noid) flashHint(idProblem() || "Je kunt nu niet versturen."); }
   persist(); scheduleRender();
 }
 async function sendControl(obj) {
-  try { await postSigned(obj); }
-  catch (e) { flashHint(e.limit ? "Daglimiet bereikt. Probeer het later opnieuw." : e.noid ? (idProblem() || "Je kunt nu niet versturen.") : "Kon de wijziging niet versturen."); }
+  try { queue(await signObj(obj)); }
+  catch (e) { flashHint(e.noid ? (idProblem() || "Je kunt nu niet versturen.") : "Kon de wijziging niet versturen."); }
 }
 const liked = (id, oid) => { const r = reacts.get(id); return !!(r && r[oid] && r[oid].v); };
 function toggleLike(m, force) {
@@ -951,25 +1222,102 @@ function toggleLike(m, force) {
   if (v) popHeart(m.id);
   sendControl({ k: "react", id: m.id, o: me.office, v: v ? 1 : 0, t });
 }
-function removeMsg(m, asAdmin) {
+async function removeMsg(m, asAdmin) {
   deleted.set(m.id, asAdmin ? "admin" : m.o); persist(); render();
-  if (asAdmin) { const t = Date.now(), obj = { k: "del", id: m.id, o: m.o, t, by: "admin" }; signArr(admin.key.priv, arrOf(obj)).then(sig => { obj.sig = sig; return post(obj); }).catch(() => flashHint("Kon het bericht niet verwijderen.")); }
-  else sendControl({ k: "del", id: m.id, o: m.o, t: Date.now() });
+  if (asAdmin) {
+    const obj = { k: "del", id: m.id, o: m.o, t: Date.now(), by: "admin" };
+    obj.sig = await signArr(admin.key.priv, arrOf(obj));
+    delObjs.set(m.id, obj); queue(obj);
+  } else {
+    const obj = { k: "del", id: m.id, o: m.o, t: Date.now() };
+    try { await signObj(obj); delObjs.set(m.id, obj); queue(obj); }
+    catch (e) { flashHint(idProblem() || "Je kunt nu niet versturen."); }
+  }
 }
 
-/* ---------- admin: roster changes ---------- */
+/* ---------- kantorenlijst en instellingen opnieuw rondsturen ---------- */
+/* De server vergeet alles na 12 uur. Wie de ondertekende lijst heeft, zet hem terug als hij
+   langer dan 6 uur niet langs kwam. Elk apparaat wacht een willekeurig moment, en wie hem dan
+   al ziet langskomen, hoeft niets meer te doen. */
+function maybeRebroadcast(force) {
+  if (!room || connStatus !== "online" || limited()) return;
+  const now = Date.now();
+  if (now - lastRebroadcast < 10 * 60e3) return;
+  const doRoster = rosterRaw && (force || now - rosterSeenAt > 6 * 3600e3);
+  const doCfg = cfgRaw && now - cfgSeenAt > 6 * 3600e3;
+  if (!doRoster && !doCfg) return;
+  lastRebroadcast = now;
+  if (doRoster) post(rosterRaw).then(() => { rosterSeenAt = Date.now(); }).catch(() => {});
+  if (doCfg) post(cfgRaw).then(() => { cfgSeenAt = Date.now(); }).catch(() => {});
+}
+
+/* ---------- gemiste berichten doorgeven tussen apparaten ---------- */
+/* Een apparaat dat langer dan ~12 uur weg was (of nieuw is), vraagt of iemand die online is de
+   gemiste berichten wil doorgeven. Het antwoord bestaat uit de originele, ondertekende berichten:
+   wie ze doorgeeft, kan ze dus niet veranderen. Eén apparaat antwoordt; de rest ziet dat en zwijgt. */
+let lastNeedAt = 0;
+const myNeeds = new Set(), answered = new Set(), respondLog = [];
+function needCheck() {
+  if (!room || DEMO || connStatus !== "online" || limited()) return;
+  const now = Date.now();
+  if (now - lastNeedAt < 10 * 60e3) return;
+  const gap = !liveAtOpen || now - liveAtOpen > CACHE_MS - 30 * 60e3;
+  if (roster && !gap) return;
+  lastNeedAt = now;
+  const id = newId(); myNeeds.add(id);
+  const since = liveAtOpen ? liveAtOpen - 10 * 60e3 : 0;
+  post({ k: "need", id, since, rv: roster ? roster.v : 0, cv: cfg ? cfg.v : 0, t: now }).catch(() => {});
+}
+function handleNeed(o, evTime) {
+  if (typeof o.id !== "string" || myNeeds.has(o.id) || answered.has(o.id)) return null;
+  if (!evTime || Date.now() - evTime > 3 * 60e3) return null;          // oud verzoek uit de geschiedenis
+  const now = Date.now();
+  while (respondLog.length && now - respondLog[0] > 3600e3) respondLog.shift();
+  if (respondLog.length >= 6) return null;
+  const since = Number(o.since) || 0, rv = Number(o.rv) || 0, cv = Number(o.cv) || 0;
+  const offer = () => {
+    const l = [];
+    if (rosterRaw && roster && roster.v > rv) l.push(rosterRaw);
+    if (cfgRaw && cfg && cfg.v > cv) l.push(cfgRaw);
+    const list = [...msgs.values()].filter(m => m.sig && m.st === "ok" && m.t > since && !isDeleted(m)).sort(byTime).slice(-60);
+    for (const m of list) { const x = { k: "msg", id: m.id, o: m.o, name: m.name, text: m.text, t: m.t, by: m.by, sig: m.sig }; if (m.as) x.as = m.as; l.push(x); }
+    for (const d of delObjs.values()) if (d.t > since) l.push(d);
+    return l;
+  };
+  if (!offer().length) return null;
+  const delay = (admin ? 300 : 900) + Math.random() * 3000;
+  setTimeout(async () => {
+    if (answered.has(o.id) || !room || limited()) return;
+    answered.add(o.id); respondLog.push(Date.now());
+    for (const c of chunks(offer(), l => ({ k: "hist", re: o.id, l })).slice(0, 5)) {
+      try { await post({ k: "hist", re: o.id, l: c }); } catch (e) { break; }
+    }
+  }, delay);
+  return null;
+}
+
+/* ---------- beheer: kantorenlijst en instellingen ---------- */
 async function publishRoster(list) {
   const r = { k: "roster", v: (roster ? roster.v : 0) + 1, t: Date.now(), a: admin.key.pub, offices: list };
   r.sig = await signArr(admin.key.priv, rosterArr(r));
-  await handleRoster(r, Date.now());
+  await enqueueIn(() => handleRoster(r, Date.now()));
   persist(); render();
-  try { await post(r); rosterSeenAt = Date.now(); } catch (e) { flashHint("Wijziging opgeslagen, maar nog niet verstuurd. Probeer het zo opnieuw."); lastRebroadcast = 0; }
+  queue(r);
+}
+async function publishCfg(patch) {
+  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr } : { title: "", pin: null, daily: true, clr: 0 };
+  const next = { ...cur, ...patch };
+  const c = { k: "cfg", v: (cfg ? cfg.v : 0) + 1, t: Date.now(), a: admin.key.pub, c: JSON.stringify(next) };
+  c.sig = await signArr(admin.key.priv, cfgArr(c));
+  await enqueueIn(() => handleCfg(c, Date.now()));
+  persist(); render();
+  queue(c);
 }
 const cloneOffices = () => JSON.parse(JSON.stringify(roster ? roster.offices : []));
 async function addOffice(name) {
   if (activeOffices().length >= MAX_OFFICES) { alert("Er kunnen maximaal " + MAX_OFFICES + " kantoren in één gesprek."); return null; }
   const k = await genKey(); let id; do { id = b64u.to(rnd(6)); } while (office(id));
-  admin.offices[id] = k.packed; saveAdmin(); officeKeys.set(id, k);
+  admin.offices[id] = k.seed; saveAdmin(); officeKeys.set(id, k);
   const list = cloneOffices(); list.push({ id, n: name, keys: [{ p: k.pub, u: 0 }], rm: 0 });
   await publishRoster(list);
   return id;
@@ -977,11 +1325,11 @@ async function addOffice(name) {
 async function renameOffice(id, name) { const list = cloneOffices(); const o = list.find(x => x.id === id); if (!o) return; o.n = name; await publishRoster(list); }
 async function rotateOffice(id) {
   const k = await genKey(), now = Date.now();
-  admin.offices[id] = k.packed; saveAdmin(); officeKeys.set(id, k);
+  admin.offices[id] = k.seed; saveAdmin(); officeKeys.set(id, k);
   const list = cloneOffices(); const o = list.find(x => x.id === id); if (!o) return;
   o.keys = [{ p: k.pub, u: 0 }].concat(o.keys.map(x => ({ p: x.p, u: x.u || now }))).slice(0, 4);
   const idr = store.get(K("id"), null);
-  if (idr && idr.o === id) { store.set(K("id"), { o: id, k: k.packed }); setUrl(officeLink(id)); }
+  if (idr && idr.o === id) store.set(K("id"), { o: id, k: k.seed });
   await publishRoster(list);
 }
 async function removeOffice(id) { const list = cloneOffices(); const o = list.find(x => x.id === id); if (!o) return; o.rm = Date.now(); delete admin.offices[id]; saveAdmin(); officeKeys.delete(id); await publishRoster(list); }
@@ -1020,7 +1368,7 @@ const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateStrin
 const onlyEmoji = s => s.length <= 12 && /^(?:[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️⃣\s])+$/u.test(s) && /\p{Extended_Pictographic}/u.test(s);
 let renderQueued = false;
 function scheduleRender() { if (!renderQueued) { renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); } }
-function convTitle() { const o = others(); if (!roster) return "Raampost"; if (!o.length) return admin ? "Voeg een kantoor toe" : "Raampost"; return joinNames(o); }
+function convTitle() { if (cfg && cfg.title) return cfg.title; const o = others(); if (!roster) return "Raampost"; if (!o.length) return admin ? "Voeg een kantoor toe" : "Raampost"; return joinNames(o); }
 
 function renderHeader() {
   if (!room) return;
@@ -1029,7 +1377,7 @@ function renderHeader() {
   $("hAvWrap").replaceChildren(groupAv(o));
   const n = activeOffices().length;
   $("hSub").textContent = connStatus === "offline" ? "Geen internetverbinding" : connStatus !== "online" ? "Verbinden…" : !roster ? "Kantoorgegevens laden…" : (n > 2 ? n + " kantoren · versleuteld" : "Verbonden · versleuteld");
-  $("qrBtn").title = admin ? "Kantoren en QR-codes" : "Collega's uitnodigen";
+  $("qrBtn").title = canPortal() ? "Beheerportaal" : admin ? "Kantoren en QR-codes" : "Collega's uitnodigen";
 }
 function idCard(node, lockText) {
   node.replaceChildren();
@@ -1058,8 +1406,13 @@ function render(opt = {}) {
   intro.append(el("b", null, convTitle()));
   const n = activeOffices().length;
   intro.append(el("span", null, !roster ? "Kantoorgegevens worden geladen. Dat kan even duren als nog niemand anders online is." : items.length ? (n > 2 ? n + " kantoren · " : "") + "end-to-end versleuteld en ondertekend" : "Nog geen berichten. Zeg hallo!"));
-  const qb = el("button", "bs", admin ? "Kantoren en QR-codes" : "Collega's uitnodigen"); qb.type = "button"; qb.onclick = openQrMain; intro.append(qb);
+  const qb = el("button", "bs", canPortal() ? "Beheerportaal" : admin ? "Kantoren en QR-codes" : "Collega's uitnodigen"); qb.type = "button"; qb.onclick = openQrMain; intro.append(qb);
   frag.append(intro);
+  if (cfg && cfg.pin) {
+    const pin = el("div", "banner info pinned"); pin.setAttribute("role", "note");
+    pin.append(el("span", "pin-ic", "📌"), el("span", null, cfg.pin.text));
+    frag.append(pin);
+  }
 
   let newFromOther = false, lastMineIdx = -1;
   for (let i = items.length - 1; i >= 0; i--) if (items[i].o === me.office) { lastMineIdx = i; break; }
@@ -1078,7 +1431,7 @@ function render(opt = {}) {
     if (isNew && !mine) newFromOther = true;
     const r = reacts.get(m.id) || {};
     const hearts = Object.keys(r).filter(k => r[k] && r[k].v).length;
-    const row = el("div", "row " + (mine ? "mine" : "theirs") + (joinPrev ? "" : " start") + (isNew ? " new" : "") + (m.st === "pending" ? " pending" : "") + (hearts ? " rx-on" : ""));
+    const row = el("div", "row " + (mine ? "mine" : "theirs") + (joinPrev ? "" : " start") + (isNew ? " new" : "") + (m.st === "pending" || m.st === "retry" || m.st === "limit" ? " pending" : "") + (hearts ? " rx-on" : ""));
     if (!mine) row.append(avEl(m.o, pos === "last" || pos === "single" ? "" : "sp"));
     const bw = el("div", "bw");
     const b = el("div", "b " + pos + (onlyEmoji(m.text) ? " emoji" : ""), m.text);
@@ -1097,9 +1450,9 @@ function render(opt = {}) {
     bw.append(acts);
     row.append(bw);
     frag.append(row);
-    if (m.st === "failed" || m.st === "limit") {
-      const s = el("button", "status err", m.st === "limit" ? "Daglimiet bereikt. Tik om opnieuw te proberen." : "Niet verzonden. Tik om opnieuw te proberen.");
-      s.type = "button"; s.onclick = () => deliver(m); frag.append(s);
+    if (m.st === "failed" || m.st === "limit" || m.st === "retry") {
+      const s = el("button", "status err", m.st === "limit" ? "Daglimiet van de server bereikt. Gaat later vanzelf. Tik om nu te proberen." : m.st === "retry" ? "Nog niet verzonden, we proberen het opnieuw. Tik om nu te proberen." : "Niet verzonden. Tik om opnieuw te proberen.");
+      s.type = "button"; s.onclick = () => retryNow(m.id); frag.append(s);
     } else if (i === lastMineIdx && i >= items.length - 3) {
       frag.append(el("div", "status", m.st === "pending" ? "Wordt verzonden…" : "Verzonden"));
     }
@@ -1154,7 +1507,7 @@ function openSheet(m) {
   if (!idProblem()) o.push([liked(m.id, me.office) ? "Vind ik niet meer leuk" : "Vind ik leuk", "", () => toggleLike(m)]);
   o.push(["Kopiëren", "", () => { navigator.clipboard && navigator.clipboard.writeText(m.text).then(() => flashHint("Gekopieerd", true)).catch(() => {}); }]);
   if (m.o === me.office && !idProblem()) o.push(["Verwijderen voor iedereen", "red", () => removeMsg(m, false)]);
-  else if (admin) o.push(["Verwijderen voor iedereen (beheerder)", "red", () => removeMsg(m, true)]);
+  else if (admin) o.push([canPortal() ? "Verwijderen voor iedereen (Mustafa)" : "Verwijderen voor iedereen (beheerder)", "red", () => removeMsg(m, true)]);
   sheet(m.text, o);
 }
 
@@ -1189,6 +1542,7 @@ function updateHint() {
   let left = null;
   if (flashMsg) left = el("span", flashOk ? null : "err", flashMsg);
   else if (connStatus === "offline") left = el("span", "err", "Geen internet. Berichten worden verstuurd zodra je weer online bent.");
+  else if (limited()) left = el("span", "err", "De gratis berichtenserver heeft de daglimiet voor dit netwerk bereikt. Berichten gaan later vanzelf alsnog weg.");
   else if (connStatus === "connecting" && Date.now() - connectedAt > 5000) left = el("span", null, "Verbinden met het gesprek…");
   const n = txt.value.length;
   if (left || n > MAX_LEN - 100) { h.append(left || el("span")); h.append(el("span", null, n > MAX_LEN - 100 ? n + "/" + MAX_LEN : "")); }
@@ -1200,15 +1554,31 @@ function syncOpenDialogs() {
   if ($("joinDlg").open) idCard($("joinCard"), "Vastgezet via de QR-code die je scande");
   if ($("setDlg").open) fillSettings(true);
   if ($("manDlg").open) fillManage();
+  if ($("portalDlg").open) fillPortal(true);
 }
-function openJoin() { $("jName").value = me.name; idCard($("joinCard"), "Vastgezet via de QR-code die je scande"); $("joinDlg").showModal(); }
+/* Naam opslaan. Een gereserveerde naam (Mustafa) lukt alleen op een apparaat met de beheersleutel. */
+function setName(v, errEl) {
+  const n = clip(v, 24);
+  if (!nameAllowed(n)) {
+    if (errEl) { errEl.textContent = "De naam " + n + " is gereserveerd voor de beheerder van dit gesprek. Kies een andere naam."; errEl.classList.remove("hidden"); }
+    return false;
+  }
+  if (errEl) errEl.classList.add("hidden");
+  me.name = n; saveMe(); store.set("rp.name", me.name);
+  return true;
+}
+function openJoin() { $("jName").value = nameAllowed(me.name) ? me.name : ""; $("jErr").classList.add("hidden"); idCard($("joinCard"), "Vastgezet via de QR-code die je scande"); if (!$("joinDlg").open) $("joinDlg").showModal(); }
 $("joinDlg").addEventListener("cancel", e => e.preventDefault());
-$("joinForm").addEventListener("submit", () => { me.name = clip($("jName").value, 24); me.seen = 1; saveMe(); store.set("rp.name", me.name); render({ forceBottom: true }); });
+$("joinForm").addEventListener("submit", e => {
+  if (!setName($("jName").value, $("jErr"))) { e.preventDefault(); $("jName").focus(); return; }
+  me.seen = 1; saveMe(); render({ forceBottom: true });
+});
 
 function fillSettings(keepInputs) {
   idCard($("setCard"), admin ? "Jij bent beheerder van dit gesprek" : "Vastgezet via de QR-code van jouw kantoor");
   $("admPick").classList.toggle("hidden", !admin);
   $("toManage").classList.toggle("hidden", !admin);
+  $("toManage").textContent = canPortal() ? "Beheerportaal openen" : "Kantoren en QR-codes beheren";
   $("setOffWrap").classList.toggle("hidden", !!admin);
   if (admin) {
     const box = $("admOpts"); box.replaceChildren();
@@ -1220,7 +1590,7 @@ function fillSettings(keepInputs) {
       lab.append(inp, avEl(o.id), t, el("span", "radio")); box.append(lab);
     }
   }
-  if (!keepInputs) { $("myName").value = me.name; $("sound").checked = !!prefs.sound; }
+  if (!keepInputs) { $("myName").value = me.name; $("sound").checked = !!prefs.sound; $("setErr").classList.add("hidden"); }
   const so = $("setOffices"); so.replaceChildren();
   for (const o of activeOffices()) {
     const r = el("div", "orow"); const t = el("div", "t"); const b = el("b", null, o.n);
@@ -1231,33 +1601,50 @@ function fillSettings(keepInputs) {
 }
 function openSettings() { fillSettings(false); $("setDlg").showModal(); }
 $("setX").onclick = () => $("setDlg").close();
-$("setForm").addEventListener("submit", () => { me.name = clip($("myName").value, 24); saveMe(); store.set("rp.name", me.name); prefs.sound = $("sound").checked; store.set("rp.prefs", prefs); render(); });
+$("setForm").addEventListener("submit", e => {
+  prefs.sound = $("sound").checked; store.set("rp.prefs", prefs);
+  if (!setName($("myName").value, $("setErr"))) { e.preventDefault(); $("myName").focus(); return; }
+  render();
+});
 $("setBtn").onclick = openSettings;
 $("who").onclick = openSettings;
 $("who").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSettings(); } };
-$("toManage").onclick = () => { $("setDlg").close(); openManage(); };
+$("toManage").onclick = () => { $("setDlg").close(); if (canPortal()) openPortal(); else openManage(); };
+/* Op het beginscherm van een telefoon draait de app met eigen opslag. Daarom zetten we de volledige
+   link (met je kantoorsleutel) heel even terug in de adresbalk, zodat het beginscherm hem meekrijgt. */
+$("homeBtn").onclick = async () => {
+  const link = myLink();
+  if (!link) { flashHint(idProblem() || "Er is geen link om op te slaan."); return; }
+  setUrl(link);
+  $("setDlg").close();
+  await ask("Op beginscherm zetten", "Kies nu in je browser Delen of het menu en dan 'Zet op beginscherm'. De link in de adresbalk bevat je kantoorsleutel: deel hem niet. Over twee minuten halen we hem weer weg.", "", "Klaar", true);
+  setTimeout(hideKeyFromUrl, 2 * 60e3);
+};
 $("clearBtn").onclick = () => {
   if (!confirm("Geschiedenis op dit apparaat wissen? Berichten van de laatste 12 uur komen terug zolang ze op de server staan.")) return;
   msgs.clear(); deleted.clear(); reacts.clear(); rendered.clear(); firstRender = true; persist();
-  $("setDlg").close(); render(); connect();
+  $("setDlg").close(); render(); sinceTs = 0; connect();
 };
 
 /* ---------- prompt ---------- */
-function ask(title, lead, value, okLabel) {
+function ask(title, lead, value, okLabel, info) {
   return new Promise(res => {
     $("askTitle").textContent = title; $("askLead").textContent = lead; $("askIn").value = value || ""; $("askOk").textContent = okLabel || "OK";
+    $("askIn").classList.toggle("hidden", !!info); $("askCancel").classList.toggle("hidden", !!info);
     const d = $("askDlg");
     const done = v => { d.removeEventListener("close", onClose); res(v); };
     const onClose = () => done(d.returnValue === "ok" ? clip($("askIn").value, 28) : null);
     d.returnValue = ""; d.addEventListener("close", onClose);
-    d.showModal(); setTimeout(() => $("askIn").focus(), 30);
+    d.showModal(); if (!info) setTimeout(() => $("askIn").focus(), 30);
   });
 }
 $("askCancel").onclick = () => $("askDlg").close("");
 
 /* ---------- manage (admin) ---------- */
-function fillManage() {
-  const box = $("manList"); box.replaceChildren();
+function fillManage() { fillOfficeRows($("manList")); }
+function refreshAdminViews() { if ($("manDlg").open) fillManage(); if ($("portalDlg").open) fillPortal(true); }
+function fillOfficeRows(box) {
+  box.replaceChildren();
   for (const o of activeOffices()) {
     const r = el("div", "orow"), t = el("div", "t"), b = el("b", null, o.n);
     if (o.id === me.office) b.append(el("span", "you", "jij"));
@@ -1273,12 +1660,12 @@ function fillManage() {
 }
 function officeMenu(o) {
   sheet(o.n, [
-    ["Naam wijzigen", "", async () => { const n = await ask("Naam wijzigen", "Nieuwe naam voor dit kantoor.", o.n, "Opslaan"); if (n && n !== o.n) { await renameOffice(o.id, n); fillManage(); } }],
+    ["Naam wijzigen", "", async () => { const n = await ask("Naam wijzigen", "Nieuwe naam voor dit kantoor.", o.n, "Opslaan"); if (n && n !== o.n) { await renameOffice(o.id, n); refreshAdminViews(); } }],
     ["Nieuwe QR-code maken", "", async () => { if (!confirm("Nieuwe QR-code maken voor " + o.n + "? De oude code werkt daarna niet meer. Iedereen van dit kantoor moet de nieuwe code scannen.")) return; await rotateOffice(o.id); openOfficeQr(o.id, true); }],
     ["Kantoor verwijderen", "red", async () => {
       if (o.id === me.office) { alert("Je kunt het kantoor waar je zelf bij zit niet verwijderen. Kies eerst een ander kantoor in Gegevens."); return; }
       if (!confirm(o.n + " uit het gesprek halen? Hun QR-code werkt dan niet meer. Eerdere berichten blijven zichtbaar.")) return;
-      await removeOffice(o.id); fillManage();
+      await removeOffice(o.id); refreshAdminViews();
     }]
   ]);
 }
@@ -1291,14 +1678,29 @@ $("addOffice").onclick = async () => {
   if (id) openOfficeQr(id, true);
 };
 $("copyAdmin").onclick = async () => {
+  if (admin && !admin.saved) { admin.saved = true; saveAdmin(); }
   try { await navigator.clipboard.writeText(adminLink()); $("copyAdmin").textContent = "Gekopieerd. Bewaar hem veilig"; }
   catch (e) { await ask("Beheerderslink", "Kopieer deze link en bewaar hem veilig.", adminLink(), "Klaar"); }
 };
 
 /* ---------- QR ---------- */
-const baseUrl = () => location.href.split("#")[0];
-function officeLink(id) { if (DEMO) return LIVE_URL; const k = officeKeys.get(id); return k ? baseUrl() + "#3." + room.key + "." + room.ah + "." + id + "." + k.packed : ""; }
-function adminLink() { if (DEMO) return LIVE_URL; return baseUrl() + "#3." + room.key + "." + room.ah + ".admin." + admin.key.packed; }
+/* Linkversie 4: #4.<gesprekssleutel>.<beheerhash>.<kantoor-id>.<kantoorsleutel (43 tekens)>
+   Versie 3 (sleutel van 128 tekens) blijft geldig, zodat geprinte QR-codes blijven werken. */
+const linkBase = () => CANONICAL_URL || baseUrl();
+function officeLink(id) { if (DEMO) return LIVE_URL; const k = officeKeys.get(id); return k ? linkBase() + "#4." + room.key + "." + room.ah + "." + id + "." + k.seed : ""; }
+function adminLink() { if (DEMO) return LIVE_URL; return linkBase() + "#4." + room.key + "." + room.ah + ".admin." + admin.key.seed; }
+/* De link waarmee dit apparaat binnenkwam (kantoor, en voor de beheerder ook de beheersleutel). */
+function myLink() {
+  if (!room) return "";
+  const k = officeKeys.get(me.office);
+  let h = "#4." + room.key + "." + room.ah;
+  if (k && me.office) h += "." + me.office + "." + k.seed;
+  if (admin) h += ".admin." + admin.key.seed;
+  return (k || admin) ? linkBase() + h : "";
+}
+/* V2: na het openen staat er geen sleutel meer in de adresbalk (wel als opslag niet blijvend is). */
+let keepKeyInUrl = false;
+function hideKeyFromUrl() { if (room && !keepKeyInUrl && location.hash) setUrl(baseUrl()); }
 function qrSvg(text) {
   const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
   const n = q.getModuleCount(), m = 3, s = n + m * 2;
@@ -1325,6 +1727,7 @@ function openOfficeQr(id, fromManage) {
   const url = officeLink(id); if (!url) return;
   qrOffice = id;
   if ($("manDlg").open) $("manDlg").close();
+  if ($("portalDlg").open) $("portalDlg").close();
   $("qrTitle").textContent = oName(id);
   $("qrBack").classList.toggle("hidden", !fromManage || !admin);
   $("qrLead").textContent = id === me.office ? "Collega's van " + oName(id) + " scannen deze code om mee te chatten namens " + oName(id) + "." : "Hang deze code op het raam richting " + oName(id) + ". Wie hem scant, chat automatisch mee als " + oName(id) + " en kan dat niet zelf veranderen.";
@@ -1337,20 +1740,21 @@ function openOfficeQr(id, fromManage) {
   if (!$("qrDlg").open) $("qrDlg").showModal();
 }
 function openQrMain() {
+  if (canPortal()) { openPortal(); return; }
   if (admin) { openManage(); return; }
   if (me.office && officeKeys.has(me.office)) openOfficeQr(me.office, false);
   else flashHint(idProblem() || "Er is geen QR-code beschikbaar.");
 }
 $("qrBtn").onclick = openQrMain;
 $("qrX").onclick = () => $("qrDlg").close();
-$("qrBack").onclick = () => { $("qrDlg").close(); openManage(); };
+$("qrBack").onclick = () => { $("qrDlg").close(); if (canPortal()) openPortal(); else openManage(); };
 $("copyBtn").onclick = async () => {
   try { await navigator.clipboard.writeText(officeLink(qrOffice)); $("copyBtn").textContent = "Gekopieerd"; }
   catch (e) { $("copyBtn").textContent = "Kopiëren lukte niet"; }
 };
 addEventListener("beforeprint", () => { if (room && qrOffice) fillPoster(qrOffice); });
 $("printBtn").onclick = () => { fillPoster(qrOffice); $("qrDlg").close(); setTimeout(() => window.print(), 50); };
-for (const d of ["qrDlg", "setDlg", "manDlg", "newDlg"]) $(d).addEventListener("click", e => { if (e.target === $(d)) $(d).close(); });
+for (const d of ["qrDlg", "setDlg", "manDlg", "newDlg", "portalDlg"]) $(d).addEventListener("click", e => { if (e.target === $(d)) $(d).close(); });
 
 /* ---------- window mode ---------- */
 function latest() { const items = [...msgs.values()].filter(m => !isDeleted(m)).sort(byTime); return items[items.length - 1]; }
@@ -1384,6 +1788,73 @@ $("winForm").addEventListener("submit", e => { e.preventDefault(); if (sendText(
 document.addEventListener("keydown", e => { if (e.key === "Escape" && winOpen && !document.fullscreenElement) closeWin(); });
 new ResizeObserver(() => winOpen && fitWin()).observe($("winBox"));
 
+
+/* ---------- beheerportaal ---------- */
+/* Opent alleen als dit apparaat de beheersleutel heeft én je naam Mustafa is. Alles wat hier
+   verandert, wordt met de beheersleutel ondertekend; andere apparaten controleren die handtekening. */
+function openPortal() {
+  if (!canPortal()) { flashHint("Het beheerportaal is alleen voor Mustafa, op een apparaat met de beheersleutel."); return; }
+  fillPortal(false);
+  if (!$("portalDlg").open) $("portalDlg").showModal();
+}
+function pstat(label, value, warn) { const r = el("div", "pstat"); r.append(el("span", null, label), el("b", warn ? "pbad" : null, value)); return r; }
+function fillPortal(keepInputs) {
+  if (!canPortal()) { if ($("portalDlg").open) $("portalDlg").close(); return; }
+  const n = outbox.length, live = [...msgs.values()].filter(m => !isDeleted(m)).length;
+  $("pStatus").replaceChildren(
+    pstat("Verbinding", connStatus === "online" ? "Online" : connStatus === "offline" ? "Geen internet" : "Verbinden…", connStatus !== "online"),
+    pstat("Nog te versturen", n ? n + (n === 1 ? " bericht" : " berichten") : "Niets", n > 0),
+    pstat("Daglimiet server", limited() ? "Bereikt, nieuwe poging om " + fmtTime(limitUntil) : "Niet bereikt", limited()),
+    pstat("Kantorenlijst", roster ? "Versie " + roster.v + " · " + activeOffices().length + (activeOffices().length === 1 ? " kantoor" : " kantoren") : "Laden…", !roster),
+    pstat("Laatste teken van de server", lastSeen ? fmtTime(lastSeen) : "Nog niet", !lastSeen),
+    pstat("Berichten op dit apparaat", String(live)));
+  fillOfficeRows($("pOffices"));
+  if (!keepInputs) {
+    $("pPin").value = cfg && cfg.pin ? cfg.pin.text : "";
+    $("pTitle").value = cfg && cfg.title ? cfg.title : "";
+    $("pAdminQrBox").classList.add("hidden"); $("pAdminQrBox").replaceChildren(); $("pAdminQr").textContent = "Toon beheer-QR";
+  }
+  $("pDaily").checked = dailyOn();
+  $("pPinClear").disabled = !(cfg && cfg.pin);
+  $("pSaved").textContent = admin.saved ? "· bewaard" : "· nog niet bewaard";
+  $("pVer").textContent = APP_VERSION;
+}
+async function portalDo(label, fn) {
+  try { await fn(); flashHint(label, true); }
+  catch (e) { console.warn(e); flashHint("Dat lukte niet. Probeer het opnieuw."); }
+  if ($("portalDlg").open) fillPortal(true);
+}
+$("portalX").onclick = () => $("portalDlg").close();
+$("pAdd").onclick = async () => {
+  const n = await ask("Kantoor toevoegen", "Hoe heet het nieuwe kantoor? Het krijgt een eigen QR-code.", "", "Toevoegen");
+  if (!n) return;
+  const id = await addOffice(n);
+  if (id) openOfficeQr(id, true);
+};
+$("pPinSave").onclick = () => {
+  const text = clip($("pPin").value, 280);
+  if (!text) { $("pPin").focus(); return; }
+  portalDo("Mededeling vastgezet voor iedereen", () => publishCfg({ pin: { text, t: Date.now() } }));
+};
+$("pPinClear").onclick = () => { $("pPin").value = ""; portalDo("Mededeling weggehaald", () => publishCfg({ pin: null })); };
+$("pTitleSave").onclick = () => portalDo("Naam van het gesprek opgeslagen", () => publishCfg({ title: clip($("pTitle").value, 40) }));
+$("pDaily").onchange = () => { const on = $("pDaily").checked; portalDo(on ? "Dagelijkse uitdaging staat aan" : "Dagelijkse uitdaging staat uit", () => publishCfg({ daily: on })); };
+$("pClear").onclick = () => {
+  if (!confirm("Alle berichten tot nu toe voor iedereen wissen? Dit kan niet ongedaan worden gemaakt.")) return;
+  portalDo("Alle berichten zijn gewist", () => publishCfg({ clr: Date.now() }));
+};
+$("pAdminQr").onclick = () => {
+  const box = $("pAdminQrBox"), show = box.classList.contains("hidden");
+  box.replaceChildren(); if (show) box.append(qrSvg(adminLink()));
+  box.classList.toggle("hidden", !show);
+  $("pAdminQr").textContent = show ? "Verberg beheer-QR" : "Toon beheer-QR";
+  if (show && !admin.saved) { admin.saved = true; saveAdmin(); fillPortal(true); }
+};
+$("pAdminCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(adminLink()); $("pAdminCopy").textContent = "Gekopieerd"; }
+  catch (e) { await ask("Beheerlink", "Kopieer deze link en bewaar hem veilig.", adminLink(), "Klaar"); }
+  if (!admin.saved) { admin.saved = true; saveAdmin(); fillPortal(true); }
+};
 
 /* ---------- daily challenge: puzzles ---------- */
 const RE_DAY = /^\d{4}-\d{2}-\d{2}$/, RE_PID = /^[A-Za-z0-9_-]{8,24}$/;
@@ -1701,14 +2172,13 @@ async function ingestScore(o) {
   return { changed: true, score: o };
 }
 async function rebroadcastScores() {
-  if (!room || !roster || connStatus !== "online") return;
+  if (!room || !roster || connStatus !== "online" || limited() || !dailyOn()) return;
   const now = Date.now(), day = scores[dayKey()];
   if (!day || now - lastScoreCast < 4 * 60e3) return;
   const missing = Object.values(day).filter(o => { const s = feedSeen.get(o.d + "|" + o.p); return !s || now - s > 9 * 3600e3; });
   if (!missing.length) return;
   lastScoreCast = now;
-  for (let i = 0; i < missing.length && i < 64; i += 8) {
-    const chunk = missing.slice(i, i + 8);
+  for (const chunk of chunks(missing.slice(0, 64), l => ({ k: "scores", l }), 10)) {
     try { await post({ k: "scores", l: chunk }); chunk.forEach(o => feedSeen.set(o.d + "|" + o.p, Date.now())); }
     catch (e) { lastScoreCast = 0; break; }
   }
@@ -1740,6 +2210,8 @@ function useSvg(id, cls, vb) { const s = document.createElementNS(NS, "svg"); s.
 const pieceSvg = (code, cls) => useSvg("cp-" + code, cls || "pc");
 function renderDaily() {
   if (!room) return;
+  $("daily").classList.toggle("hidden", !dailyOn());
+  if (!dailyOn()) { if ($("gameDlg").open) closeGame(); return; }
   const d = dayKey(), st = standings(d), lead = st.offs[0];
   const leadTxt = lead ? oName(lead.o) + " staat voor" + (st.offs.length > 1 && st.offs[1].rank === lead.rank ? " (gedeeld)" : "") + " · " + st.players.length + (st.players.length === 1 ? " speler" : " spelers") : "Nog niemand heeft vandaag gespeeld";
   const mine = myScore(d) || (gs && gs.d === d && gs.status === "done" ? { s: gs.res.s, st: gs.res.st } : null);
@@ -1931,10 +2403,11 @@ function viewHelp() {
 function nameField() {
   const lab = el("label", "lbl", "Je naam op de ranglijst"); lab.htmlFor = "gName";
   const inp = el("input"); inp.type = "text"; inp.id = "gName"; inp.maxLength = 24; inp.placeholder = "Bijv. Robin"; inp.value = me.name; inp.autocomplete = "nickname";
-  inp.onchange = () => { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); };
-  const w = el("div"); w.append(lab, inp); return w;
+  const err = el("p", "gmsg err hidden"); err.id = "gNameErr"; err.setAttribute("role", "alert");
+  inp.onchange = () => setName(inp.value, err);
+  const w = el("div"); w.append(lab, inp, err); return w;
 }
-function startClick() { const inp = $("gName"); if (inp) { me.name = clip(inp.value, 24); saveMe(); store.set("rp.name", me.name); } startGame(); }
+function startClick() { const inp = $("gName"); if (inp && !setName(inp.value, $("gNameErr"))) { inp.focus(); return; } startGame(); }
 function viewStart() {
   gTitle("Dagelijkse uitdaging", false);
   const b = gBody(); b.replaceChildren();
@@ -2103,7 +2576,7 @@ async function finish(solved) {
     const day = scores[o.d] || (scores[o.d] = {});
     if (!day[playerId]) day[playerId] = o;
     persistScores();
-    post(o).then(() => feedSeen.set(o.d + "|" + o.p, Date.now())).catch(() => { lastScoreCast = 0; });
+    queue(o);
   } catch (e) { flashHint(idProblem() || "Je resultaat kon niet worden ondertekend."); }
   renderDaily();
   setTimeout(() => showView("result"), solved ? 1300 : 600);
@@ -2193,7 +2666,6 @@ function viewBoard() {
   b.append(el("p", "lbnote", "Kantoorscore = gemiddelde van de 3 beste spelers van dat kantoor, zodat grote kantoren niet automatisch winnen. Je ziet de resultaten die dit apparaat heeft ontvangen; die van spelers die nog niet online zijn geweest, verschijnen later." + (y ? " Gisteren won " + oName(y.o) + "." : "")));
   if (!playedToday() && !idProblem()) { const go = el("button", "bp", playingToday() ? "Ga verder met je puzzel" : "Speel de puzzel van vandaag"); go.type = "button"; go.style.marginTop = "14px"; go.onclick = () => showView(playingToday() ? "play" : "start"); b.append(go); }
 }
-
 /* ---------- create / boot ---------- */
 function show(chat) {
   $("welcome").classList.toggle("hidden", chat);
@@ -2211,74 +2683,136 @@ $("newForm").addEventListener("submit", async e => {
   catch (err) { alert("Het gesprek kon niet worden gemaakt: " + err.message); }
   $("newGo").disabled = false;
 });
+const rememberRoom = (rk, ah) => store.set("rp.last", { rk, ah });
 async function createRoom(mineName, otherName, myName) {
   const rk = b64u.to(rnd(16));
   const adm = await genKey(), ah = await adminHash(adm.pub);
   const a = await genKey(), ida = b64u.to(rnd(6));
-  const list = [{ id: ida, n: mineName, keys: [{ p: a.pub, u: 0 }], rm: 0 }], keys = { [ida]: a.packed };
+  const list = [{ id: ida, n: mineName, keys: [{ p: a.pub, u: 0 }], rm: 0 }], keys = { [ida]: a.seed };
   let idb = "";
-  if (otherName) { const b = await genKey(); idb = b64u.to(rnd(6)); list.push({ id: idb, n: otherName, keys: [{ p: b.pub, u: 0 }], rm: 0 }); keys[idb] = b.packed; }
+  if (otherName) { const b = await genKey(); idb = b64u.to(rnd(6)); list.push({ id: idb, n: otherName, keys: [{ p: b.pub, u: 0 }], rm: 0 }); keys[idb] = b.seed; }
   const r = { k: "roster", v: 1, t: Date.now(), a: adm.pub, offices: list };
   r.sig = await signArr(adm.priv, rosterArr(r));
   const topic = await topicOf(rk);
-  store.set("rp3.admin." + topic, { k: adm.packed, offices: keys });
-  store.set("rp3.id." + topic, { o: ida, k: a.packed });
+  store.set("rp3.admin." + topic, { k: adm.seed, offices: keys, saved: false });
+  store.set("rp3.id." + topic, { o: ida, k: a.seed });
   store.set("rp3.me." + topic, { office: ida, name: myName, seen: 1 });
   store.set("rp3.h." + topic, { msgs: [], del: [], rx: {}, roster: r });
   store.set("rp.name", myName);
-  setUrl(baseUrl() + "#3." + rk + "." + ah + "." + ida + "." + a.packed);
-  await openRoom(rk, ah, "", "");
-  post(r).then(() => { rosterSeenAt = Date.now(); }).catch(() => {});
-  if (idb) openOfficeQr(idb, true); else openManage();
+  rememberRoom(rk, ah);
+  await openRoom(rk, ah, []);
+  queue(r);
+  if (idb) openOfficeQr(idb, true); else if (canPortal()) openPortal(); else openManage();
 }
-async function openRoom(rk, ah, mode, secret) {
+/* Opent een gesprek. pairs = sleutels uit de link: [["<kantoor-id>", sleutel], ["admin", sleutel]]. */
+async function openRoom(rk, ah, pairs) {
   const topic = await topicOf(rk);
   room = { key: rk, ah, topic, aes: await crypto.subtle.importKey("raw", await sha("raampost3/key/" + rk), "AES-GCM", false, ["encrypt", "decrypt"]) };
-  if (mode === "admin") {
-    try { const k = await loadKey(secret); if (await adminHash(k.pub) === ah) { const prev = store.get(K("admin"), {}); store.set(K("admin"), { k: secret, offices: prev.offices || {} }); } } catch (e) {}
-    setUrl(baseUrl() + "#3." + rk + "." + ah);
-  } else if (mode && secret) {
-    try { await loadKey(secret); store.set(K("id"), { o: mode, k: secret }); const m = store.get(K("me"), null); if (m && m.office !== mode && !store.get(K("admin"), null)) store.set(K("me"), { ...m, office: mode }); } catch (e) {}
+  for (const [mode, secret] of pairs) {
+    try {
+      const k = await loadKey(secret);
+      if (mode === "admin") {
+        if (await adminHash(k.pub) === ah) { const prev = store.get(K("admin"), {}) || {}; store.set(K("admin"), { k: k.seed, offices: prev.offices || {}, saved: !!prev.saved }); }
+      } else {
+        store.set(K("id"), { o: mode, k: k.seed });
+        const m = store.get(K("me"), null);
+        if (m && m.office !== mode && !store.get(K("admin"), null)) store.set(K("me"), { ...m, office: mode });
+      }
+    } catch (e) { console.warn("Raampost: sleutel uit de link ongeldig", e); }
   }
   const ar = store.get(K("admin"), null), idr = store.get(K("id"), null);
-  if (ar) { try { const k = await loadKey(ar.k); if (await adminHash(k.pub) === ah) admin = { key: k, offices: ar.offices || {} }; } catch (e) {} }
-  if (admin) for (const id in admin.offices) { try { officeKeys.set(id, await loadKey(admin.offices[id])); } catch (e) {} }
-  if (idr && RE_OID.test(idr.o)) { try { officeKeys.set(idr.o, await loadKey(idr.k)); } catch (e) {} }
+  if (ar) { try { const k = await loadKey(ar.k); if (await adminHash(k.pub) === ah) admin = { key: k, offices: {}, saved: !!ar.saved }; } catch (e) {} }
+  if (admin) {
+    for (const id in ar.offices || {}) { try { const k = await loadKey(ar.offices[id]); officeKeys.set(id, k); admin.offices[id] = k.seed; } catch (e) {} }
+    saveAdmin();                 // zet sleutels uit de oude, lange vorm om naar de korte
+  }
+  if (idr && RE_OID.test(idr.o)) {
+    try { const k = await loadKey(idr.k); officeKeys.set(idr.o, k); if (idr.k !== k.seed) store.set(K("id"), { o: idr.o, k: k.seed }); } catch (e) {}
+  }
   if (!admin && !idr) { room = null; welcomeMsg("Deze link hoort bij een gesprek, maar mist de kantoorcode. Scan de QR-code van jouw kantoor opnieuw."); $("startBtn").textContent = "Start een eigen gesprek"; return; }
+  rememberRoom(rk, ah);
   me = { office: "", name: store.get("rp.name", ""), seen: 0, ...store.get(K("me"), {}) };
   if (!admin) me.office = idr.o;
   else if (!me.office && idr) me.office = idr.o;
+  if (!nameAllowed(me.name)) { me.name = ""; me.seen = 0; }   // gereserveerde naam zonder beheersleutel
+  outbox = (store.get(K("out"), []) || []).filter(x => x && x.obj && typeof x.obj === "object").map(x => ({ ...x, next: 0 }));
+  const queued = new Set(outbox.map(x => x.mid).filter(Boolean));
   const h = store.get(K("h"), null);
   if (h) {
-    for (const m of h.msgs || []) if (m && m.id && m.text && m.o) msgs.set(m.id, { ...m, st: m.st === "pending" ? "failed" : (m.st || "ok") });
+    for (const m of h.msgs || []) if (m && m.id && m.text && m.o) {
+      const st = queued.has(m.id) ? "pending" : (m.st === "pending" || m.st === "retry" || m.st === "limit") ? "failed" : (m.st || "ok");
+      msgs.set(m.id, { ...m, st });
+    }
     for (const d of h.del || []) if (Array.isArray(d)) deleted.set(d[0], d[1]);
+    for (const d of h.dx || []) if (d && d.id) delObjs.set(d.id, d);
     if (h.rx) for (const id in h.rx) reacts.set(id, h.rx[id]);
     if (h.roster && h.roster.a) setRoster(h.roster);
+    if (h.cfg && h.cfg.c) setCfg(h.cfg);
   }
+  liveAtOpen = Number(store.get(K("live"), 0)) || 0;
   saveMe();
   scores = store.get(K("scores"), {}) || {};
   playerId = store.get(K("player"), "");
   if (!RE_PID.test(playerId)) { playerId = b64u.to(rnd(9)); store.set(K("player"), playerId); }
   gs = store.get(K("game"), null);
+  /* V2: de sleutel hoort niet in de adresbalk te blijven staan. Alleen als deze browser niets blijvend
+     kan opslaan (bijv. sommige privévensters) laten we hem staan, anders ben je na herladen alles kwijt. */
+  keepKeyInUrl = !persisted(K(admin ? "admin" : "id"));
+  if (keepKeyInUrl) setUrl(myLink()); else hideKeyFromUrl();
   show(true); autosize();
   render({ forceBottom: true });
   connect();
   if (!me.seen) openJoin();
 }
-function boot() {
+function parseLink(raw) {
+  const p = raw.split(".");
+  if ((p[0] !== "3" && p[0] !== "4") || !RE_KEY.test(p[1] || "") || !RE_KEY.test(p[2] || "")) return null;
+  if ((p.length - 3) % 2) return { bad: true };
+  const pairs = [];
+  for (let i = 3; i < p.length; i += 2) {
+    const mode = p[i], secret = p[i + 1];
+    if (!(mode === "admin" || RE_OID.test(mode)) || !RE_SECRET.test(secret)) return { bad: true };
+    pairs.push([mode, secret]);
+  }
+  return { rk: p[1], ah: p[2], pairs };
+}
+/* Volledige link van het laatst geopende gesprek, uit de opslag van dit adres (voor het doorsturen). */
+async function lastRoomLink() {
+  const last = store.get("rp.last", null);
+  if (!last || !RE_KEY.test(last.rk) || !RE_KEY.test(last.ah)) return "";
+  const topic = await topicOf(last.rk), idr = store.get("rp3.id." + topic, null), ar = store.get("rp3.admin." + topic, null);
+  let h = "4." + last.rk + "." + last.ah;
+  if (idr && RE_OID.test(idr.o) && RE_SECRET.test(idr.k)) h += "." + idr.o + "." + idr.k;
+  if (ar && RE_SECRET.test(ar.k)) h += ".admin." + ar.k;
+  return h;
+}
+async function boot() {
   if (!window.crypto || !crypto.subtle) { welcomeMsg("Open deze pagina via https om versleuteld te kunnen chatten."); $("startBtn").disabled = true; return; }
   if (DEMO) { seedDemo().catch(e => welcomeMsg("De voorbeeldweergave kon niet starten: " + e.message)); return; }
   let raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-  if (!raw) { show(false); return; }
-  const p = raw.split(".");
-  if (p[0] === "3" && RE_KEY.test(p[1] || "") && RE_KEY.test(p[2] || "")) {
-    const mode = p[3] || "", secret = p[4] || "";
-    if (mode && !(RE_PACK.test(secret) && (mode === "admin" || RE_OID.test(mode)))) { welcomeMsg("Deze QR-code of link is niet compleet. Scan hem opnieuw."); return; }
-    openRoom(p[1], p[2], mode, secret);
-  } else welcomeMsg("Deze link is ongeldig of hoort bij een oude versie van Raampost.");
+  /* V1: staat de app inmiddels op een eigen adres, stuur dan door en neem de sleutels mee. */
+  if (CANONICAL_URL && /^https?:$/.test(location.protocol) && !baseUrl().startsWith(CANONICAL_URL)) {
+    const fwd = raw || await lastRoomLink();
+    location.replace(CANONICAL_URL + (fwd ? "#" + fwd : ""));
+    return;
+  }
+  if (!raw) {
+    const last = store.get("rp.last", null);
+    if (last && RE_KEY.test(last.rk) && RE_KEY.test(last.ah) && (await lastRoomLink()).split(".").length > 3) return openRoom(last.rk, last.ah, []);
+    show(false); return;
+  }
+  const L = parseLink(raw);
+  if (!L) { welcomeMsg("Deze link is ongeldig of hoort bij een oude versie van Raampost."); return; }
+  if (L.bad) { welcomeMsg("Deze QR-code of link is niet compleet. Scan hem opnieuw."); return; }
+  return openRoom(L.rk, L.ah, L.pairs);
 }
+/* Testhaak: alleen actief als de testomgeving vóór het laden window.__RP_TEST__ heeft gezet. */
+if (window.__RP_TEST__ && typeof window.__RP_TEST__ === "object") window.__RP_TEST__.api = {
+  get room() { return room; }, get me() { return me; }, get roster() { return roster; }, get cfg() { return cfg; },
+  get outbox() { return outbox; }, get admin() { return !!admin; }, msgs, P256, loadKey, genKey, signArr, arrOf, post, parseLink, canPortal
+};
 if (!DEMO) addEventListener("hashchange", () => location.reload());
-boot();
+boot().catch(e => { console.warn(e); welcomeMsg("Raampost kon niet starten: " + (e && e.message || e)); });
 }
 </script>
 </body>
