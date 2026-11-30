@@ -30,6 +30,7 @@ async function createRoom(mineName, otherName, myName) {
   store.set("rp3.id." + topic, { o: ida, k: a.seed });
   store.set("rp3.me." + topic, { office: ida, name: myName, seen: 1 });
   store.set("rp3.h." + topic, { msgs: [], del: [], rx: {}, roster: r });
+  store.set("rp3.live." + topic, Date.now());          // nieuw gesprek: niets gemist, dus niets opvragen
   store.set("rp.name", myName);
   rememberRoom(rk, ah);
   await openRoom(rk, ah, []);
