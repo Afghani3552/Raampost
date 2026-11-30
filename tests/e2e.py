@@ -312,6 +312,9 @@ async def main():
         await X.goto(BASE + "demo.html")
         check("demo toont het voorbeeldgesprek", await has_text(X, "Hallo overkant", 10))
         check("demo doet geen verzoeken naar buiten", not real, ", ".join(real[:3]))
+        check("demo toont het eigen bericht van Mustafa", await has_text(X, "Zin in koffie"))
+        await X.click("#qrBtn")
+        check("demo opent het beheerportaal", await until(lambda: X.evaluate("document.getElementById('portalDlg').open")))
 
         print("Verhuizen naar een eigen adres (V1)")
         tmp = tempfile.mkdtemp()
