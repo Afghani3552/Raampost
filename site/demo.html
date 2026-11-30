@@ -396,6 +396,32 @@ textarea:disabled{cursor:not-allowed}
 .pstat b.pbad{color:var(--red)}
 #pAdminQrBox{margin-top:12px;display:grid;place-items:center}
 #pAdminQrBox svg{width:200px;height:200px;border-radius:8px}
+.photorow{display:flex;align-items:center;gap:12px;margin:8px 0 2px}
+.photorow .av{width:48px;height:48px;font-size:17px}
+.photorow .t{flex:1;min-width:0;display:grid;gap:2px}
+.photorow .t b{font-size:14px;font-weight:600}
+.photorow .t span{font-size:12px;color:var(--mut)}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px;margin:10px 0 4px}
+.pool button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--other) center/cover no-repeat;position:relative;padding:0;cursor:pointer;font-size:22px;color:var(--mut)}
+.pool button.vast{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.pool button.vast::after{content:"\1F4CC";position:absolute;right:-6px;top:-6px;font-size:15px}
+.eggthumb{width:56px;height:56px;border-radius:10px;background:var(--other) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:24px}
+/* easter egg */
+#egg{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(0,0,0,.5);cursor:pointer;animation:eggIn .25s ease-out}
+#eggFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#eggPic{position:relative;margin:0;display:grid;justify-items:center;gap:14px;animation:eggPop .6s cubic-bezier(.2,1.4,.4,1)}
+#eggImg{display:block;width:min(72vw,340px);height:auto;max-height:58vh;object-fit:contain;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff}
+#eggPic figcaption{font-size:30px;font-weight:800;color:#fff;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#eggPic.noimg #eggImg{display:none}
+#eggPic.noimg::before{content:"\1F389";font-size:120px;line-height:1}
+@keyframes eggPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes eggIn{from{opacity:0}to{opacity:1}}
+#eggMusic{position:fixed;right:12px;bottom:84px;z-index:1001;width:356px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+#eggMusic .em-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;font-size:13px;font-weight:600}
+#eggPlayer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+#eggPlayer .demo{padding:12px;font-size:13px;color:var(--mut)}
+@media (max-width:600px){#egg{padding-bottom:250px;box-sizing:border-box}}
+@media (prefers-reduced-motion: reduce){#eggPic,#egg{animation:none}}
 </style>
 </head>
 <body>
@@ -517,6 +543,12 @@ textarea:disabled{cursor:not-allowed}
       <label class="lbl" for="myName">Je naam (mag leeg)</label>
       <input type="text" id="myName" maxlength="24" placeholder="Bijv. Sanne" autocomplete="nickname">
       <p class="note err hidden" id="setErr" role="alert"></p>
+      <div class="sect">Profielfoto</div>
+      <div class="photorow">
+        <div class="av" id="myAv" aria-hidden="true"></div>
+        <div class="t"><b id="myAvLbl">Standaard-avatar</b><span id="myAvSub">Zichtbaar bij je berichten en op de ranglijst.</span></div>
+      </div>
+      <div class="pact"><button class="mini blue" id="myPhoto" type="button">Foto kiezen</button><button class="mini" id="myPhotoDel" type="button">Weghalen</button></div>
       <label class="sw">Geluid bij nieuwe berichten<input type="checkbox" id="sound"></label>
       <div id="setOffWrap"><div class="sect">In dit gesprek</div>
       <div id="setOffices"></div></div>
@@ -564,6 +596,18 @@ textarea:disabled{cursor:not-allowed}
     <input type="text" id="pTitle" maxlength="40" placeholder="Bijv. Raampost Zuidas">
     <div class="pact"><button class="mini blue" id="pTitleSave" type="button">Naam opslaan</button></div>
     <label class="sw">Dagelijkse uitdaging voor iedereen<input type="checkbox" id="pDaily"></label>
+    <div class="sect">Standaard-avatars</div>
+    <p class="note">Wie zelf geen profielfoto kiest, krijgt een van deze avatars. Tik op een avatar om hem vast te zetten: de vaste avatar krijgt altijd iemand.</p>
+    <div class="pool" id="pPool"></div>
+    <p class="note" id="pVastInfo"></p>
+    <div class="pact"><button class="mini" id="pVastReroll" type="button">Vaste avatar naar iemand anders</button></div>
+    <div class="sect">Easter egg</div>
+    <div class="photorow">
+      <div class="eggthumb" id="pEggThumb" aria-hidden="true"></div>
+      <div class="t"><b>Typ "kk zooi" in de chat</b><span>Deze foto met confetti, en Cheerio van Justen de Wildt op de achtergrond.</span></div>
+    </div>
+    <div class="pact"><button class="mini blue" id="pEggPick" type="button">Foto kiezen</button><button class="mini" id="pEggDel" type="button">Weghalen</button><button class="mini" id="pEggTry" type="button">Probeer uit</button></div>
+    <label class="sw">Easter egg aan<input type="checkbox" id="pEgg"></label>
     <div class="sect">Moderatie</div>
     <p class="note">Een los bericht verwijder je door het ingedrukt te houden (of rechts te klikken) en "Verwijderen voor iedereen" te kiezen.</p>
     <div class="pact"><button class="mini red" id="pClear" type="button">Alle berichten wissen voor iedereen</button></div>
@@ -576,6 +620,17 @@ textarea:disabled{cursor:not-allowed}
     <p class="note">De naam Mustafa is gereserveerd. Berichten met die naam tellen alleen als ze ook met de beheersleutel zijn ondertekend. Versie <span id="pVer"></span>.</p>
   </div>
 </dialog>
+
+<!-- Easter egg -->
+<div id="egg" class="hidden">
+  <canvas id="eggFx" aria-hidden="true"></canvas>
+  <figure id="eggPic"><img id="eggImg" alt="Easter egg"><figcaption>Cheerio!</figcaption></figure>
+</div>
+<div id="eggMusic" class="hidden" role="region" aria-label="Muziek: Cheerio van Justen de Wildt">
+  <div class="em-top"><span>&#9835; Cheerio &middot; Justen de Wildt</span><button class="ib x" id="eggStop" type="button" aria-label="Muziek stoppen"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="eggPlayer"></div>
+</div>
+<input type="file" id="filePick" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
 
 <!-- Office QR -->
 <dialog id="qrDlg">
@@ -711,7 +766,7 @@ var ChessLib=(()=>{var ue=Object.defineProperty;var ts=Object.getOwnPropertyDesc
 /* ---------- configuratie ---------- */
 const SERVER = "https://ntfy.sh";
 const DEMO = true;
-const APP_VERSION = "vf1ecc493";
+const APP_VERSION = "vf7c3c1c6";
 /* V1: zodra de app op een eigen adres staat (bijv. https://raampost.pages.dev/), vul je dat hier in.
    Oude adressen sturen bezoekers dan door, inclusief hun kantoor- en beheersleutel. */
 const CANONICAL_URL = "";
@@ -848,7 +903,16 @@ const PALETTE = ["#5851db", "#0a7cff", "#e1306c", "#f77737", "#16a34a", "#0891b2
 function initials(name) { const w = String(name).replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean); if (!w.length) return "?"; return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : (w[0][1] || ""))).toUpperCase(); }
 function colorOf(key) { let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) | 0; return PALETTE[(h >>> 0) % PALETTE.length]; }
 function paintAv(node, name, key) { node.textContent = initials(name); node.style.background = colorOf(key || name); }
-function avEl(oid, cls) { const a = el("div", "av" + (cls ? " " + cls : "")); paintAv(a, oName(oid), oid); a.setAttribute("aria-hidden", "true"); return a; }
+function setAvImg(node, url) { node.textContent = ""; node.style.background = 'center / cover no-repeat url("' + url + '"), var(--other)'; }
+/* kantoor: logo als dat er is, anders letters */
+function paintOffice(node, oid) { const url = assetUrl("o:" + oid); if (url) setAvImg(node, url); else paintAv(node, oName(oid), oid); }
+function avEl(oid, cls) { const a = el("div", "av" + (cls ? " " + cls : "")); paintOffice(a, oid); a.setAttribute("aria-hidden", "true"); return a; }
+/* medewerker: eigen foto, anders een standaard-avatar, anders het kantoor */
+function personAv(oid, name, cls) {
+  const a = el("div", "av" + (cls ? " " + cls : "")), url = personImg(oid, name);
+  if (url) setAvImg(a, url); else paintOffice(a, oid);
+  a.setAttribute("aria-hidden", "true"); return a;
+}
 function groupAv(ids) {
   if (!ids.length) { const a = el("div", "av"); a.textContent = "R"; a.style.background = "linear-gradient(180deg,#a033ff,#0a7cff)"; return a; }
   if (ids.length === 1) return avEl(ids[0]);
@@ -895,7 +959,9 @@ function setRoster(raw) { rosterRaw = raw; roster = sanitizeRoster(raw); if (adm
 function sanitizeCfg(raw) {
   let c = {}; try { c = JSON.parse(raw.c) || {}; } catch (e) {}
   const pin = c.pin && typeof c.pin === "object" ? { text: clip(c.pin.text, 280), t: Number(c.pin.t) || 0 } : null;
-  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0 };
+  const vast = Number.isInteger(c.vast) && c.vast >= 0 && c.vast < 12 ? c.vast : -1;
+  const vastFor = typeof c.vastFor === "string" && /^[A-Za-z0-9_-]{4,12}:[a-z]{1,24}$/.test(c.vastFor) ? c.vastFor : "";
+  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0, vast, vastFor, egg: c.egg !== false };
 }
 function setCfg(raw) { cfgRaw = raw; cfg = sanitizeCfg(raw); }
 const dailyOn = () => !cfg || cfg.daily;
@@ -1019,6 +1085,8 @@ async function processObj(o, evTime) {
   if (o.k === "roster") return handleRoster(o, evTime);
   if (o.k === "cfg") return handleCfg(o, evTime);
   if (o.k === "need") return handleNeed(o, evTime);
+  if (o.k === "asset") return handleAsset(o, evTime);
+  if (o.k === "ach") return handleChunk(o);
   if (o.k === "hist" || o.k === "scores") {
     const l = o.k === "hist" ? o.l : o.l;
     if (!Array.isArray(l) || l.length > 80) return null;
@@ -1084,6 +1152,8 @@ async function handleEvent(data) {
 }
 function afterChange(r) {
   if (r.msg && r.msg.o !== me.office && r.msg.t > connectedAt - 15000) notify();
+  if (r.msg && r.msg.t > connectedAt - 15000 && Date.now() - r.msg.t < 120e3) maybeEgg(r.msg.text);
+  if (r.asset || r.msg || r.cfg) setTimeout(() => ensureVast(false), 1500);
   if (r.score) persistScores();
   persist(); scheduleRender();
 }
@@ -1225,6 +1295,7 @@ function retryNow(mid) {
 function sendText(text) {
   text = clip(text, MAX_LEN);
   if (!text) return false;
+  maybeEgg(text);
   const prob = idProblem();
   if (prob) { flashHint(prob); return false; }
   if (!nameAllowed(me.name)) { flashHint("De naam " + me.name + " is gereserveerd. Kies in Gegevens een andere naam."); return false; }
@@ -1297,11 +1368,13 @@ function needCheck() {
   const now = Date.now();
   if (now - lastNeedAt < 10 * 60e3) return;
   const gap = !liveAtOpen || now - liveAtOpen > CACHE_MS - 30 * 60e3;
-  if (roster && !gap) return;
+  if (roster && !gap && !incompleteAssets().length) return;
   lastNeedAt = now;
   const id = newId(); myNeeds.add(id);
   const since = liveAtOpen ? liveAtOpen - 10 * 60e3 : 0;
-  post({ k: "need", id, since, rv: roster ? roster.v : 0, cv: cfg ? cfg.v : 0, t: now }).catch(() => {});
+  /* welke afbeeldingen dit apparaat al heeft (sleutel@versie), zodat anderen alleen het ontbrekende sturen */
+  const ha = [...assets.values()].filter(a => a.d || a.n === 0).sort((x, y) => y.v - x.v).slice(0, 80).map(a => a.key + "@" + a.v);
+  post({ k: "need", id, since, rv: roster ? roster.v : 0, cv: cfg ? cfg.v : 0, ha, t: now }).catch(() => {});
 }
 function handleNeed(o, evTime) {
   if (typeof o.id !== "string" || myNeeds.has(o.id) || answered.has(o.id)) return null;
@@ -1319,14 +1392,20 @@ function handleNeed(o, evTime) {
     for (const d of delObjs.values()) if (d.t > since) l.push(d);
     return l;
   };
-  if (!offer().length) return null;
+  const have = new Map();
+  for (const x of Array.isArray(o.ha) ? o.ha.slice(0, 100) : []) if (typeof x === "string") { const i = x.lastIndexOf("@"); have.set(x.slice(0, i), Number(x.slice(i + 1)) || 0); }
+  const prio = k => k.startsWith("o:") ? 0 : k.startsWith("p:") ? 1 : k.startsWith("u:") ? 2 : 3;
+  const missingAssets = () => [...assets.values()].filter(a => (a.d || a.n === 0) && !((have.get(a.key) || 0) >= a.v)).sort((x, y) => prio(x.key) - prio(y.key));
+  if (!offer().length && !missingAssets().length) return null;
   const delay = (admin ? 300 : 900) + Math.random() * 3000;
   setTimeout(async () => {
     if (answered.has(o.id) || !room || limited()) return;
     answered.add(o.id); respondLog.push(Date.now());
-    for (const c of chunks(offer(), l => ({ k: "hist", re: o.id, l })).slice(0, 5)) {
-      try { await post({ k: "hist", re: o.id, l: c }); } catch (e) { break; }
-    }
+    try {
+      for (const c of chunks(offer(), l => ({ k: "hist", re: o.id, l })).slice(0, 5)) await post({ k: "hist", re: o.id, l: c });
+      let budget = 16;
+      for (const a of missingAssets()) { if (budget <= 0) break; budget -= await repostAsset(a, budget); }
+    } catch (e) {}
   }, delay);
   return null;
 }
@@ -1340,7 +1419,7 @@ async function publishRoster(list) {
   queue(r);
 }
 async function publishCfg(patch) {
-  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr } : { title: "", pin: null, daily: true, clr: 0 };
+  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr, vast: cfg.vast, vastFor: cfg.vastFor, egg: cfg.egg } : { title: "", pin: null, daily: true, clr: 0, vast: -1, vastFor: "", egg: true };
   const next = { ...cur, ...patch };
   const c = { k: "cfg", v: (cfg ? cfg.v : 0) + 1, t: Date.now(), a: admin.key.pub, c: JSON.stringify(next) };
   c.sig = await signArr(admin.key.priv, cfgArr(c));
@@ -1467,7 +1546,7 @@ function render(opt = {}) {
     const r = reacts.get(m.id) || {};
     const hearts = Object.keys(r).filter(k => r[k] && r[k].v).length;
     const row = el("div", "row " + (mine ? "mine" : "theirs") + (joinPrev ? "" : " start") + (isNew ? " new" : "") + (m.st === "pending" || m.st === "retry" || m.st === "limit" ? " pending" : "") + (hearts ? " rx-on" : ""));
-    if (!mine) row.append(avEl(m.o, pos === "last" || pos === "single" ? "" : "sp"));
+    if (!mine) row.append(personAv(m.o, m.name, pos === "last" || pos === "single" ? "" : "sp"));
     const bw = el("div", "bw");
     const b = el("div", "b " + pos + (onlyEmoji(m.text) ? " emoji" : ""), m.text);
     b.dataset.id = m.id;
@@ -1543,6 +1622,8 @@ function openSheet(m) {
   o.push(["Kopiëren", "", () => { navigator.clipboard && navigator.clipboard.writeText(m.text).then(() => flashHint("Gekopieerd", true)).catch(() => {}); }]);
   if (m.o === me.office && !idProblem()) o.push(["Verwijderen voor iedereen", "red", () => removeMsg(m, false)]);
   else if (admin) o.push([canPortal() ? "Verwijderen voor iedereen (Mustafa)" : "Verwijderen voor iedereen (beheerder)", "red", () => removeMsg(m, true)]);
+  const pk = personKey(m.o, m.name);
+  if (admin && pk && assetUrl(pk) && m.o !== me.office) o.push(["Profielfoto van " + m.name + " weghalen (beheerder)", "red", () => publishAsset(pk, "").then(() => flashHint("Profielfoto weggehaald", true)).catch(() => flashHint("Dat lukte niet."))]);
   sheet(m.text, o);
 }
 
@@ -1592,6 +1673,21 @@ function syncOpenDialogs() {
   if ($("portalDlg").open) fillPortal(true);
 }
 /* Naam opslaan. Een gereserveerde naam (Mustafa) lukt alleen op een apparaat met de beheersleutel. */
+function fillMyPhoto() {
+  const a = $("myAv"), url = personImg(me.office, me.name), own = !!assetUrl(personKey(me.office, me.name));
+  if (url) setAvImg(a, url); else paintOffice(a, me.office);
+  $("myAvLbl").textContent = own ? "Je eigen foto" : url ? "Standaard-avatar" : "Nog geen foto";
+  $("myAvSub").textContent = me.name ? "Zichtbaar bij je berichten en op de ranglijst." : "Vul eerst je naam in en tik op Klaar.";
+  $("myPhoto").disabled = !me.name || !!idProblem();
+  $("myPhotoDel").classList.toggle("hidden", !own);
+}
+$("myPhoto").onclick = () => {
+  const typed = clip($("myName").value, 24);
+  if (typed !== me.name && !setName(typed, $("setErr"))) return;
+  if (!me.name) return;
+  chooseImage(personKey(me.office, me.name), AVATAR_SIDE, ASSET_INLINE, true, "Profielfoto ingesteld").then(fillMyPhoto);
+};
+$("myPhotoDel").onclick = () => publishAsset(personKey(me.office, me.name), "").then(() => { flashHint("Profielfoto weggehaald", true); fillMyPhoto(); }).catch(() => flashHint("Dat lukte niet."));
 function setName(v, errEl) {
   const n = clip(v, 24);
   if (!nameAllowed(n)) {
@@ -1599,7 +1695,11 @@ function setName(v, errEl) {
     return false;
   }
   if (errEl) errEl.classList.add("hidden");
+  /* een eigen profielfoto verhuist mee naar de nieuwe naam */
+  const oldKey = personKey(me.office, me.name), oldData = oldKey && assets.get(oldKey) && assets.get(oldKey).d;
   me.name = n; saveMe(); store.set("rp.name", me.name);
+  const newKey = personKey(me.office, me.name);
+  if (oldData && newKey && newKey !== oldKey && !assetUrl(newKey)) publishAsset(newKey, oldData).then(() => publishAsset(oldKey, "")).catch(() => {});
   return true;
 }
 function openJoin() { $("jName").value = nameAllowed(me.name) ? me.name : ""; $("jErr").classList.add("hidden"); idCard($("joinCard"), "Vastgezet via de QR-code die je scande"); if (!$("joinDlg").open) $("joinDlg").showModal(); }
@@ -1626,6 +1726,7 @@ function fillSettings(keepInputs) {
     }
   }
   if (!keepInputs) { $("myName").value = me.name; $("sound").checked = !!prefs.sound; $("setErr").classList.add("hidden"); }
+  fillMyPhoto();
   const so = $("setOffices"); so.replaceChildren();
   for (const o of activeOffices()) {
     const r = el("div", "orow"); const t = el("div", "t"); const b = el("b", null, o.n);
@@ -1695,6 +1796,8 @@ function fillOfficeRows(box) {
 }
 function officeMenu(o) {
   sheet(o.n, [
+    ["Logo kiezen", "", () => chooseImage("o:" + o.id, 96, ASSET_INLINE, true, "Logo van " + o.n + " ingesteld").then(refreshAdminViews)],
+    ...(assetUrl("o:" + o.id) ? [["Logo weghalen", "", () => publishAsset("o:" + o.id, "").then(refreshAdminViews).catch(() => flashHint("Dat lukte niet."))]] : []),
     ["Naam wijzigen", "", async () => { const n = await ask("Naam wijzigen", "Nieuwe naam voor dit kantoor.", o.n, "Opslaan"); if (n && n !== o.n) { await renameOffice(o.id, n); refreshAdminViews(); } }],
     ["Nieuwe QR-code maken", "", async () => { if (!confirm("Nieuwe QR-code maken voor " + o.n + "? De oude code werkt daarna niet meer. Iedereen van dit kantoor moet de nieuwe code scannen.")) return; await rotateOffice(o.id); openOfficeQr(o.id, true); }],
     ["Kantoor verwijderen", "red", async () => {
@@ -1807,7 +1910,7 @@ function renderWin() {
   else if (m) { text = m.text; mine = m.o === me.office; who = m.o; from = [m.name, oName(m.o)].filter(Boolean).join(" · ") + " · " + fmtTime(m.t); }
   else { text = "Hallo overkant!"; from = ""; mine = true; who = me.office; }
   $("win").classList.toggle("mine", mine);
-  paintAv($("winAv"), oName(who), who);
+  paintOffice($("winAv"), who);
   $("winText").textContent = text; $("winFrom").textContent = from;
   fitWin();
 }
@@ -1853,6 +1956,41 @@ function fillPortal(keepInputs) {
   $("pPinClear").disabled = !(cfg && cfg.pin);
   $("pSaved").textContent = admin.saved ? "· bewaard" : "· nog niet bewaard";
   $("pVer").textContent = APP_VERSION;
+  fillPool(); fillEgg();
+}
+function fillPool() {
+  const box = $("pPool"), vs = cfg ? cfg.vast : -1;
+  box.replaceChildren();
+  for (let i = 0; i < POOL_MAX; i++) {
+    const url = assetUrl("p:" + i); if (!url) continue;
+    const b = el("button", vs === i ? "vast" : ""); b.type = "button";
+    b.style.backgroundImage = 'url("' + url + '")';
+    b.setAttribute("aria-label", "Standaard-avatar " + (i + 1) + (vs === i ? ", vast" : ""));
+    b.onclick = () => poolMenu(i); box.append(b);
+  }
+  const free = [...Array(POOL_MAX).keys()].find(i => !assetUrl("p:" + i));
+  if (free !== undefined) {
+    const add = el("button", "add", "+"); add.type = "button"; add.setAttribute("aria-label", "Standaard-avatar toevoegen");
+    add.onclick = () => chooseImage("p:" + free, AVATAR_SIDE, ASSET_INLINE, true, "Standaard-avatar toegevoegd").then(() => fillPortal(true));
+    box.append(add);
+  }
+  const vn = vastName();
+  $("pVastInfo").textContent = vastSlot() < 0 ? "Nog geen vaste avatar." : vn ? "De vaste avatar gaat nu naar " + vn + "." : "De vaste avatar gaat naar iemand zodra er iemand zonder eigen foto in het gesprek is.";
+  $("pVastReroll").classList.toggle("hidden", vastSlot() < 0);
+}
+function poolMenu(i) {
+  const vs = cfg ? cfg.vast : -1;
+  sheet("Standaard-avatar " + (i + 1), [
+    [vs === i ? "Niet meer vast" : "Vastzetten: krijgt altijd iemand", "", () => portalDo(vs === i ? "Vaste avatar losgemaakt" : "Vaste avatar ingesteld", async () => { await publishCfg(vs === i ? { vast: -1, vastFor: "" } : { vast: i, vastFor: "" }); if (vs !== i) await ensureVast(true); })],
+    ["Vervangen", "", () => chooseImage("p:" + i, AVATAR_SIDE, ASSET_INLINE, true, "Avatar vervangen").then(() => fillPortal(true))],
+    ["Verwijderen", "red", () => portalDo("Avatar verwijderd", async () => { await publishAsset("p:" + i, ""); if (vs === i) await publishCfg({ vast: -1, vastFor: "" }); })]
+  ]);
+}
+function fillEgg() {
+  const t = $("pEggThumb"), url = assetUrl("egg");
+  t.style.backgroundImage = url ? 'url("' + url + '")' : ""; t.textContent = url ? "" : "🎉";
+  $("pEggDel").disabled = !url;
+  $("pEgg").checked = !cfg || cfg.egg;
 }
 async function portalDo(label, fn) {
   try { await fn(); flashHint(label, true); }
@@ -1860,6 +1998,11 @@ async function portalDo(label, fn) {
   if ($("portalDlg").open) fillPortal(true);
 }
 $("portalX").onclick = () => $("portalDlg").close();
+$("pVastReroll").onclick = () => portalDo("De vaste avatar gaat naar iemand anders", () => ensureVast(true));
+$("pEggPick").onclick = () => chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(() => fillPortal(true));
+$("pEggDel").onclick = () => portalDo("Foto weggehaald", () => publishAsset("egg", ""));
+$("pEggTry").onclick = () => { $("portalDlg").close(); playEgg(); };
+$("pEgg").onchange = () => { const on = $("pEgg").checked; portalDo(on ? "Easter egg staat aan" : "Easter egg staat uit", () => publishCfg({ egg: on })); };
 $("pAdd").onclick = async () => {
   const n = await ask("Kantoor toevoegen", "Hoe heet het nieuwe kantoor? Het krijgt een eigen QR-code.", "", "Toevoegen");
   if (!n) return;
@@ -1890,6 +2033,292 @@ $("pAdminCopy").onclick = async () => {
   catch (e) { await ask("Beheerlink", "Kopieer deze link en bewaar hem veilig.", adminLink(), "Klaar"); }
   if (!admin.saved) { admin.saved = true; saveAdmin(); fillPortal(true); }
 };
+
+/* ---------- afbeeldingen: logo's, profielfoto's, standaard-avatars en de easter-egg-foto ---------- */
+/* Afbeeldingen gaan versleuteld via dezelfde berichtenserver als de chat. Een kleine afbeelding past
+   in één bericht; een grotere wordt in stukken verstuurd. De handtekening dekt een hash van het geheel,
+   dus wie een afbeelding doorgeeft kan hem niet veranderen.
+   Sleutels:  o:<kantoor-id>   kantoorlogo (beheerder)
+              p:<0..11>        standaard-avatar (beheerder)
+              egg              foto bij de easter egg (beheerder)
+              u:<kantoor>:<naam>  profielfoto van een medewerker (kantoorsleutel, of beheerder om weg te halen) */
+const ASSET_INLINE = 2200, ASSET_CHUNK = 2600, POOL_MAX = 12, AVATAR_SIDE = 64;
+const RE_UKEY = /^u:([A-Za-z0-9_-]{4,12}):([a-z]{1,24})$/;
+const assets = new Map();          // key -> {key,v,n,h,t,by,o,a,as,sig,d,parts,at}
+const chunkBuf = new Map();        // key@v -> [{i,d}] voor stukken die vóór hun kop binnenkwamen
+const assetArr = a => ["asset", a.key, a.v, a.n, a.h, a.o || "", a.by];
+function isAdminKey(key) { return key === "egg" || /^o:[A-Za-z0-9_-]{4,12}$/.test(key) || /^p:(?:[0-9]|1[01])$/.test(key); }
+function assetUrl(key) { const a = assets.get(key); return a && a.d ? "data:image/jpeg;base64," + a.d : ""; }
+const personKey = (o, name) => { const n = normName(name).slice(0, 24); return o && n ? "u:" + o + ":" + n : ""; };
+function fnv(s) { let h = 0x811c9dc5; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+let assetTimer = 0;
+function persistAssets() {
+  clearTimeout(assetTimer);
+  assetTimer = setTimeout(() => {
+    if (!room) return;
+    const out = {};
+    for (const [k, a] of assets) if (a.d || a.n === 0) out[k] = { key: a.key, v: a.v, n: a.n, h: a.h, t: a.t, by: a.by, o: a.o, a: a.a, as: a.as, sig: a.sig, d: a.d };
+    store.set(K("assets"), out);
+  }, 200);
+}
+function loadAssets() {
+  assets.clear(); chunkBuf.clear();
+  const s = store.get(K("assets"), {}) || {};
+  for (const k in s) { const a = s[k]; if (a && a.key === k) assets.set(k, { ...a, parts: null, at: 0 }); }
+}
+
+async function verifyAsset(a) {
+  const arr = assetArr(a);
+  if (isAdminKey(a.key)) {
+    if (a.by !== "admin" || typeof a.a !== "string" || await adminHash(a.a).catch(() => "") !== room.ah) return false;
+    return verifyArr(a.a, arr, a.sig);
+  }
+  const m = RE_UKEY.exec(a.key); if (!m) return false;
+  if (a.by === "admin") return !!roster && verifyArr(roster.a, arr, a.sig);
+  if (a.o !== m[1] || a.by !== "o") return false;
+  const off = office(a.o); if (!off || off.rm) return false;
+  let ok = false;
+  for (const k of off.keys) { if (k.u && a.t > k.u) continue; if (await verifyArr(k.p, arr, a.sig)) { ok = true; break; } }
+  if (!ok) return false;
+  if (RESERVED_NAMES.includes(m[2])) return typeof a.as === "string" && verifyArr(roster.a, arr, a.as);
+  return true;
+}
+async function handleAsset(a, evTime) {
+  if (typeof a.key !== "string" || a.key.length > 50 || !Number.isInteger(a.v) || !Number.isInteger(a.n) || a.n < 0 || a.n > 8 || typeof a.h !== "string" || typeof a.sig !== "string") return null;
+  if (typeof a.d === "string" && (a.n !== 1 || a.d.length > ASSET_INLINE + 200)) return null;
+  const cur = assets.get(a.key);
+  if (cur && (cur.v > a.v || (cur.v === a.v && (cur.d || cur.n === 0 || cur.parts)))) {
+    if (cur.v === a.v && cur.parts && typeof a.d === "string" && !cur.parts[0]) { cur.parts[0] = a.d; return finishAsset(cur); }
+    return null;
+  }
+  if (!isAdminKey(a.key) && !roster) { if (pending.length < 2000) pending.push([a, evTime]); return null; }
+  if (!(await verifyAsset(a))) return null;
+  const now = assets.get(a.key);
+  if (now && now.v >= a.v && (now.d || now.n === 0 || now.parts)) return null;   // intussen al verwerkt
+  const e = { key: a.key, v: a.v, n: a.n, h: a.h, t: Number(a.t) || 0, by: a.by, o: a.o || "", a: a.a, as: a.as, sig: a.sig, d: "", parts: a.n ? new Array(a.n).fill(null) : null, at: Date.now() };
+  if (typeof a.d === "string") e.parts[0] = a.d;
+  const buf = chunkBuf.get(a.key + "@" + a.v);
+  if (buf) { for (const c of buf) if (c.i < a.n && !e.parts[c.i]) e.parts[c.i] = c.d; chunkBuf.delete(a.key + "@" + a.v); }
+  assets.set(a.key, e);
+  return finishAsset(e);
+}
+function handleChunk(c) {
+  if (typeof c.key !== "string" || !Number.isInteger(c.v) || !Number.isInteger(c.i) || c.i < 0 || c.i > 7 || typeof c.d !== "string" || c.d.length > ASSET_CHUNK + 50) return null;
+  const e = assets.get(c.key);
+  if (e && e.v === c.v) { if (!e.parts || e.parts[c.i] || c.i >= e.n) return null; e.parts[c.i] = c.d; return finishAsset(e); }
+  if (e && e.v > c.v) return null;
+  const k = c.key + "@" + c.v;
+  if (!chunkBuf.has(k)) { if (chunkBuf.size > 40) chunkBuf.delete(chunkBuf.keys().next().value); chunkBuf.set(k, []); }
+  chunkBuf.get(k).push({ i: c.i, d: c.d });
+  return null;
+}
+async function finishAsset(e) {
+  if (e.n === 0) { e.d = ""; e.parts = null; persistAssets(); return { changed: true, asset: e.key }; }
+  if (!e.parts || e.parts.some(p => p == null)) { scheduleAssetCheck(); return null; }
+  const data = e.parts.join("");
+  if (b64u.to(await sha(data)) !== e.h || !/^[A-Za-z0-9+/=]+$/.test(data)) { assets.delete(e.key); return null; }
+  e.d = data; e.parts = null; persistAssets();
+  return { changed: true, asset: e.key };
+}
+/* Onvolledige afbeelding (stukken gemist)? Na anderhalve minuut vragen we het andere apparaten. */
+let assetCheckTimer = 0;
+function scheduleAssetCheck() { clearTimeout(assetCheckTimer); assetCheckTimer = setTimeout(() => needCheck(true), 90e3); }
+const incompleteAssets = () => [...assets.values()].filter(a => a.parts && Date.now() - a.at > 60e3);
+
+/* ---------- versturen ---------- */
+async function publishAsset(key, data) {
+  const v = Date.now(), h = data ? b64u.to(await sha(data)) : "";
+  const inline = !!data && data.length <= ASSET_INLINE;
+  const parts = []; if (data && !inline) for (let i = 0; i < data.length; i += ASSET_CHUNK) parts.push(data.slice(i, i + ASSET_CHUNK));
+  const a = { k: "asset", key, v, n: data ? (inline ? 1 : parts.length) : 0, h, t: v };
+  if (a.n > 8) throw new Error("te groot");
+  if (isAdminKey(key) || (admin && !key.startsWith("u:" + me.office + ":"))) {
+    if (!admin) throw new Error("geen beheerder");
+    a.by = "admin"; a.a = admin.key.pub; a.sig = await signArr(admin.key.priv, assetArr(a));
+  } else {
+    const s = signer(); if (!s) { const e = new Error("noid"); e.noid = true; throw e; }
+    if (RESERVED_NAMES.includes(key.split(":")[2]) && !admin) { const e = new Error("noid"); e.noid = true; throw e; }
+    a.o = me.office; a.by = s.by;
+    if (s.by === "admin") a.a = admin.key.pub;
+    a.sig = await signArr(s.priv, assetArr(a));
+    if (RESERVED_NAMES.includes(key.split(":")[2]) && s.by !== "admin") a.as = await signArr(admin.key.priv, assetArr(a));
+  }
+  if (inline) a.d = data;
+  await enqueueIn(async () => { await handleAsset(a, v); for (let i = 0; i < parts.length; i++) await handleChunk({ key, v, i, d: parts[i] }); });
+  persistAssets(); render();
+  queue(a);
+  parts.forEach((d, i) => queue({ k: "ach", key, v, i, d }));
+}
+/* Een asset opnieuw posten (voor een apparaat dat hem mist). Geeft het aantal posts terug. */
+async function repostAsset(e, budget) {
+  if (!e || (!e.d && e.n !== 0)) return 0;
+  const inline = e.n === 1 && e.d.length <= ASSET_INLINE;
+  const a = { k: "asset", key: e.key, v: e.v, n: e.n, h: e.h, t: e.t, by: e.by, sig: e.sig };
+  if (e.o) a.o = e.o; if (e.a) a.a = e.a; if (e.as) a.as = e.as; if (inline) a.d = e.d;
+  const posts = [a];
+  if (e.d && !inline) for (let i = 0, j = 0; i < e.d.length; i += ASSET_CHUNK, j++) posts.push({ k: "ach", key: e.key, v: e.v, i: j, d: e.d.slice(i, i + ASSET_CHUNK) });
+  if (posts.length > budget) return 0;
+  for (const p of posts) await post(p);
+  return posts.length;
+}
+
+/* ---------- foto kiezen en verkleinen ---------- */
+function pickFile() {
+  return new Promise(res => {
+    const inp = $("filePick"); inp.value = "";
+    inp.onchange = () => res(inp.files && inp.files[0] || null);
+    inp.click();
+  });
+}
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Dit bestand kan niet als afbeelding worden geopend.")); };
+    img.src = url;
+  });
+}
+/* Maakt een JPEG (base64) die onder maxChars blijft. square = vierkant bijsnijden (avatars en logo's). */
+async function toJpeg(file, side, maxChars, square) {
+  if (!file || !/^image\//.test(file.type || "image/")) throw new Error("Kies een afbeelding.");
+  const img = await loadImg(file);
+  const w0 = img.naturalWidth, h0 = img.naturalHeight;
+  if (!w0 || !h0) throw new Error("Lege afbeelding.");
+  for (const f of [1, 0.85, 0.7, 0.55]) {
+    const s = Math.round(side * f);
+    let sw = w0, sh = h0, sx = 0, sy = 0, cw, ch;
+    if (square) { const m = Math.min(w0, h0); sw = sh = m; sx = (w0 - m) / 2; sy = (h0 - m) / 2; cw = ch = s; }
+    else { const k = Math.min(1, s / Math.max(w0, h0)); cw = Math.max(1, Math.round(w0 * k)); ch = Math.max(1, Math.round(h0 * k)); }
+    const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
+    g.imageSmoothingQuality = "high"; g.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    for (const q of [0.85, 0.75, 0.65, 0.55, 0.45, 0.35]) {
+      const d = c.toDataURL("image/jpeg", q).split(",")[1] || "";
+      if (d && d.length <= maxChars) return d;
+    }
+  }
+  throw new Error("De afbeelding is te groot of te gedetailleerd.");
+}
+async function chooseImage(key, side, maxChars, square, label) {
+  const file = await pickFile();
+  if (!file) return false;
+  try { const d = await toJpeg(file, side, maxChars, square); await publishAsset(key, d); flashHint(label, true); return true; }
+  catch (e) { flashHint(e.noid ? (idProblem() || "Je kunt nu niets versturen.") : (e.message || "Dat lukte niet.")); return false; }
+}
+
+/* ---------- welke avatar krijgt iemand? ---------- */
+/* 1. eigen profielfoto  2. de vaste standaard-avatar, als die aan deze persoon is gegeven
+   3. een standaard-avatar uit de set  4. het logo van het kantoor  5. letters (zoals altijd) */
+function poolSlots() { const s = []; for (let i = 0; i < POOL_MAX; i++) if (assetUrl("p:" + i)) s.push(i); return s; }
+const vastSlot = () => cfg && Number.isInteger(cfg.vast) && cfg.vast >= 0 && assetUrl("p:" + cfg.vast) ? cfg.vast : -1;
+function personImg(o, name) {
+  const pk = personKey(o, name); if (!pk) return "";
+  const own = assetUrl(pk); if (own) return own;
+  const pid = pk.slice(2), vs = vastSlot();
+  if (vs >= 0 && cfg.vastFor === pid) return assetUrl("p:" + vs);
+  const pool = poolSlots().filter(i => i !== vs);
+  return pool.length ? assetUrl("p:" + pool[fnv(room.key + pid) % pool.length]) : "";
+}
+/* Iedereen die dit apparaat kent: wie een bericht stuurde, meespeelde of een profielfoto heeft. */
+function knownPeople() {
+  const out = new Map();
+  const add = (o, name, t) => { const pk = personKey(o, name); if (!pk || !office(o) || office(o).rm) return; const x = out.get(pk.slice(2)); if (!x || t > x.t) out.set(pk.slice(2), { o, name, t }); };
+  for (const m of msgs.values()) if (!isDeleted(m)) add(m.o, m.name, m.t);
+  for (const d in scores) for (const p in scores[d]) { const s = scores[d][p]; add(String(s.o), s.name, s.t); }
+  if (me.office && me.name) add(me.office, me.name, Date.now());
+  return out;
+}
+/* De vaste avatar gaat altijd naar iemand zonder eigen foto. Alleen een beheerapparaat kiest wie,
+   en zet dat in de ondertekende instellingen, zodat iedereen dezelfde persoon ziet. */
+let vastAt = 0;
+function ensureVast(force) {
+  if (!admin || !room || !cfg) return;
+  const vs = vastSlot(); if (vs < 0) return;
+  if (!force && Date.now() - vastAt < 60e3) return;
+  const people = knownPeople();
+  const okNow = cfg.vastFor && people.has(cfg.vastFor) && !assetUrl("u:" + cfg.vastFor);
+  if (okNow && !force) return;
+  const cands = [...people.keys()].filter(pid => !assetUrl("u:" + pid) && (!force || pid !== cfg.vastFor));
+  vastAt = Date.now();
+  if (!cands.length) return cfg.vastFor && !okNow ? publishCfg({ vastFor: "" }) : undefined;
+  return publishCfg({ vastFor: cands[Math.floor(Math.random() * cands.length)] });
+}
+const vastName = () => { const p = cfg && cfg.vastFor ? knownPeople().get(cfg.vastFor) : null; return p ? [p.name, oName(p.o)].filter(Boolean).join(" · ") : ""; };
+
+/* ---------- easter egg: "kk zooi" ---------- */
+/* Wie "kk zooi" typt (of zo'n bericht live binnenkrijgt), ziet de foto die de beheerder koos, met
+   confetti. Cheerio van Justen de Wildt speelt via de gewone YouTube-speler in een klein venster dat
+   zichtbaar blijft tot het nummer klaar is of je op stoppen tikt. */
+const EGG_VIDEO = "2V2hojY06xY";
+const eggText = s => " " + String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
+const isEgg = s => / kk ?zooi /.test(eggText(s));
+function maybeEgg(text) { if (room && !(cfg && cfg.egg === false) && isEgg(text)) playEgg(); }
+let eggHideTimer = 0, eggMusicTimer = 0, fxRun = 0;
+function playEgg() {
+  const box = $("egg"), pic = $("eggPic"), url = assetUrl("egg");
+  if (url) { $("eggImg").src = url; pic.classList.remove("noimg"); }
+  else { $("eggImg").removeAttribute("src"); pic.classList.add("noimg"); }
+  box.classList.remove("hidden");
+  pic.style.animation = "none"; void pic.offsetWidth; pic.style.animation = "";
+  confetti();
+  startMusic();
+  clearTimeout(eggHideTimer); eggHideTimer = setTimeout(hideEgg, 7000);
+}
+function hideEgg() { $("egg").classList.add("hidden"); fxRun++; const c = $("eggFx"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+$("egg").onclick = hideEgg;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("egg").classList.contains("hidden")) hideEgg(); });
+function startMusic() {
+  const box = $("eggMusic"), pl = $("eggPlayer");
+  box.classList.remove("hidden");
+  if (DEMO) { if (!pl.firstChild) pl.append(el("div", "demo", "Op de echte site speelt hier Cheerio van Justen de Wildt, via YouTube.")); }
+  else if (!pl.querySelector("iframe")) {
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + EGG_VIDEO + "?autoplay=1&playsinline=1&rel=0";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.title = "Cheerio, Justen de Wildt";
+    pl.append(f);
+  }
+  clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 4 * 60e3);
+}
+function stopMusic() { clearTimeout(eggMusicTimer); $("eggPlayer").replaceChildren(); $("eggMusic").classList.add("hidden"); }
+$("eggStop").onclick = stopMusic;
+
+function confetti() {
+  const c = $("eggFx"), g = c.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = c.width = Math.round(innerWidth * dpr), H = c.height = Math.round(innerHeight * dpr);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols = ["#e1306c", "#f77737", "#fcaf45", "#5851db", "#0a7cff", "#16a34a", "#ffd400", "#ffffff"];
+  const ps = [];
+  const burst = (n, fromTop) => {
+    for (let i = 0; i < n; i++) ps.push({
+      x: fromTop ? Math.random() * W : W * (0.5 + (Math.random() - 0.5) * 0.2), y: fromTop ? -20 * dpr : H * 0.45,
+      vx: (fromTop ? (Math.random() - 0.5) * 4 : (Math.random() - 0.5) * 26) * dpr, vy: (fromTop ? Math.random() * 3 + 2 : -Math.random() * 20 - 6) * dpr,
+      w: (6 + Math.random() * 6) * dpr, h: (9 + Math.random() * 9) * dpr, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.32,
+      c: cols[(Math.random() * cols.length) | 0], s: Math.random() < 0.2
+    });
+  };
+  burst(reduce ? 30 : 170, false);
+  const run = ++fxRun, t0 = performance.now();
+  let second = false;
+  const step = now => {
+    if (run !== fxRun) return;
+    const dt = now - t0;
+    if (!second && dt > 900 && !reduce) { burst(140, true); second = true; }
+    g.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += 0.42 * dpr; p.vx *= 0.985; p.vy = Math.min(p.vy, 9 * dpr);
+      p.x += p.vx + Math.sin((dt + p.r * 300) / 300) * 0.8 * dpr; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+      if (p.s) { g.beginPath(); g.arc(0, 0, p.w / 2, 0, 6.3); g.fill(); }
+      else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 1.7)) + 1);
+      g.restore();
+    }
+    if (dt < 6800) requestAnimationFrame(step); else g.clearRect(0, 0, W, H);
+  };
+  requestAnimationFrame(step);
+}
 
 /* ---------- daily challenge: puzzles ---------- */
 const RE_DAY = /^\d{4}-\d{2}-\d{2}$/, RE_PID = /^[A-Za-z0-9_-]{8,24}$/;
@@ -2665,7 +3094,7 @@ function viewResult() {
 }
 function medal(rank) { if (rank <= 3) return el("span", "medal m" + rank, String(rank)); return el("span", "rk", String(rank)); }
 function trophy() { const s = icon(I_TROPHY, "trophy"); s.setAttribute("aria-label", "Koploper"); return s; }
-function ochip(oid) { const c = el("span", "ochip", initials(oName(oid))); c.style.background = colorOf(oid); c.title = oName(oid); return c; }
+function ochip(oid) { const c = el("span", "ochip", initials(oName(oid))); const url = assetUrl("o:" + oid); if (url) setAvImg(c, url); else c.style.background = colorOf(oid); c.title = oName(oid); return c; }
 function viewBoard() {
   gTitle("Ranglijst vandaag", true);
   const b = gBody(); b.replaceChildren();
@@ -2693,7 +3122,7 @@ function viewBoard() {
       nm.append(ochip(x.o)); if (mine) nm.append(el("span", "youtag", "jij"));
       t.append(nm, el("span", null, x.st === "gaveup" ? "Niet gelukt" : fmtClock(x.ms) + (x.h ? " · " + x.h + (x.h === 1 ? " hint" : " hints") : "")));
       const sc = el("div", "sc", String(x.s)); sc.append(el("span", null, "punten"));
-      row.append(medal(x.rank), t, sc); list.append(row);
+      row.append(medal(x.rank), personAv(x.o, x.name), t, sc); list.append(row);
     }
   }
   b.append(list);
@@ -2821,6 +3250,7 @@ async function openRoom(rk, ah, pairs) {
     if (h.cfg && h.cfg.c) setCfg(h.cfg);
   }
   liveAtOpen = Number(store.get(K("live"), 0)) || 0;
+  loadAssets();
   saveMe();
   scores = store.get(K("scores"), {}) || {};
   playerId = store.get(K("player"), "");
@@ -2880,7 +3310,8 @@ async function boot() {
 /* Testhaak: alleen actief als de testomgeving vóór het laden window.__RP_TEST__ heeft gezet. */
 if (window.__RP_TEST__ && typeof window.__RP_TEST__ === "object") window.__RP_TEST__.api = {
   get room() { return room; }, get me() { return me; }, get roster() { return roster; }, get cfg() { return cfg; },
-  get outbox() { return outbox; }, get admin() { return !!admin; }, msgs, P256, loadKey, genKey, signArr, arrOf, post, parseLink, canPortal
+  get outbox() { return outbox; }, get admin() { return !!admin; }, msgs, P256, loadKey, genKey, signArr, arrOf, post, parseLink, canPortal,
+  assetUrl, personImg, assetN: k => (assets.get(k) || {}).n, knownPeople: () => [...knownPeople().keys()]
 };
 if (!DEMO) addEventListener("hashchange", () => location.reload());
 boot().catch(e => { console.warn(e); welcomeMsg("Raampost kon niet starten: " + (e && e.message || e)); });

@@ -76,7 +76,7 @@ function render(opt = {}) {
     const r = reacts.get(m.id) || {};
     const hearts = Object.keys(r).filter(k => r[k] && r[k].v).length;
     const row = el("div", "row " + (mine ? "mine" : "theirs") + (joinPrev ? "" : " start") + (isNew ? " new" : "") + (m.st === "pending" || m.st === "retry" || m.st === "limit" ? " pending" : "") + (hearts ? " rx-on" : ""));
-    if (!mine) row.append(avEl(m.o, pos === "last" || pos === "single" ? "" : "sp"));
+    if (!mine) row.append(personAv(m.o, m.name, pos === "last" || pos === "single" ? "" : "sp"));
     const bw = el("div", "bw");
     const b = el("div", "b " + pos + (onlyEmoji(m.text) ? " emoji" : ""), m.text);
     b.dataset.id = m.id;
@@ -152,6 +152,8 @@ function openSheet(m) {
   o.push(["Kopiëren", "", () => { navigator.clipboard && navigator.clipboard.writeText(m.text).then(() => flashHint("Gekopieerd", true)).catch(() => {}); }]);
   if (m.o === me.office && !idProblem()) o.push(["Verwijderen voor iedereen", "red", () => removeMsg(m, false)]);
   else if (admin) o.push([canPortal() ? "Verwijderen voor iedereen (Mustafa)" : "Verwijderen voor iedereen (beheerder)", "red", () => removeMsg(m, true)]);
+  const pk = personKey(m.o, m.name);
+  if (admin && pk && assetUrl(pk) && m.o !== me.office) o.push(["Profielfoto van " + m.name + " weghalen (beheerder)", "red", () => publishAsset(pk, "").then(() => flashHint("Profielfoto weggehaald", true)).catch(() => flashHint("Dat lukte niet."))]);
   sheet(m.text, o);
 }
 

@@ -26,7 +26,7 @@ def files(folder, ext):
 # schaakcode per ongeluk een chat-klasse als .dot of .hint overneemt.
 AREA_CSS = {
     "01-base": "shared", "02-header": "shared", "04-dialogs": "shared", "05-welcome": "shared",
-    "03-chat": "chat", "06-window": "chat", "07-print": "chat", "08-offices": "chat", "11-portal": "chat",
+    "03-chat": "chat", "06-window": "chat", "07-print": "chat", "08-offices": "chat", "11-portal": "chat", "12-egg": "chat",
     "09-chess": "game", "10-daily": "game",
 }
 GAME_JS = re.compile(r"^(3\d)-")

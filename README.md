@@ -43,8 +43,19 @@ De build stopt met een fout als een CSS-klasse van het ene onderdeel per ongeluk
 ## Beheer en het beheerportaal
 
 - Wie een gesprek start, krijgt de beheersleutel en kan kantoren toevoegen, hernoemen, een nieuwe QR-code geven en verwijderen.
-- **Beheerportaal:** opent alleen als je naam Mustafa is én dit apparaat de beheersleutel heeft. Daarin: status van verbinding en wachtrij, kantoren en QR-codes, een mededeling bovenaan het gesprek, de naam van het gesprek, de Dagelijkse uitdaging aan of uit, alle berichten wissen voor iedereen, en de beheer-QR om een tweede apparaat beheerder te maken.
+- **Beheerportaal:** opent alleen als je naam Mustafa is én dit apparaat de beheersleutel heeft. Daarin: status van verbinding en wachtrij, kantoren met logo en QR-code, standaard-avatars en de vaste avatar, de easter egg, een mededeling bovenaan het gesprek, de naam van het gesprek, de Dagelijkse uitdaging aan of uit, alle berichten wissen voor iedereen, en de beheer-QR om een tweede apparaat beheerder te maken.
 - **De naam Mustafa is gereserveerd:** op een apparaat zonder beheersleutel kun je die naam niet kiezen. Berichten met die naam tellen alleen als ze ook met de beheersleutel zijn ondertekend; andere apparaten controleren dat.
+
+## Foto's en avatars
+
+- **Kantoorlogo:** in het beheerportaal (of Kantoren beheren) via de drie puntjes bij een kantoor, "Logo kiezen".
+- **Profielfoto:** iedereen kiest zelf een foto in Gegevens. Die staat bij je berichten en op de ranglijst.
+- **Standaard-avatars:** wie geen eigen foto kiest, krijgt een van de avatars die Mustafa in het portaal uploadt. Eén avatar kun je vastzetten: die gaat altijd naar iemand zonder eigen foto. Het beheerapparaat kiest wie en zet dat in de ondertekende instellingen, zodat iedereen dezelfde persoon ziet.
+- Afbeeldingen worden verkleind tot een kleine JPEG en gaan versleuteld via dezelfde server als de chat, ondertekend met de kantoor- of beheersleutel. Een apparaat dat langer dan 12 uur weg was of nieuw is, krijgt ze van een ander apparaat dat online is.
+
+## Easter egg
+
+Typ "kk zooi" in de chat: de foto die Mustafa in het portaal koos verschijnt met confetti, en Cheerio van Justen de Wildt speelt in een klein YouTube-venster (stoppen kan met het kruisje). Wie het bericht live binnenkrijgt, ziet het ook. De foto staat niet in deze repository: hij gaat alleen versleuteld rond in het gesprek. Aan of uit zetten kan in het portaal.
 
 ## Verhuizen naar een eigen adres (zonder je naam erin)
 

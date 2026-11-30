@@ -83,6 +83,7 @@ async function openRoom(rk, ah, pairs) {
     if (h.cfg && h.cfg.c) setCfg(h.cfg);
   }
   liveAtOpen = Number(store.get(K("live"), 0)) || 0;
+  loadAssets();
   saveMe();
   scores = store.get(K("scores"), {}) || {};
   playerId = store.get(K("player"), "");
@@ -142,7 +143,8 @@ async function boot() {
 /* Testhaak: alleen actief als de testomgeving vóór het laden window.__RP_TEST__ heeft gezet. */
 if (window.__RP_TEST__ && typeof window.__RP_TEST__ === "object") window.__RP_TEST__.api = {
   get room() { return room; }, get me() { return me; }, get roster() { return roster; }, get cfg() { return cfg; },
-  get outbox() { return outbox; }, get admin() { return !!admin; }, msgs, P256, loadKey, genKey, signArr, arrOf, post, parseLink, canPortal
+  get outbox() { return outbox; }, get admin() { return !!admin; }, msgs, P256, loadKey, genKey, signArr, arrOf, post, parseLink, canPortal,
+  assetUrl, personImg, assetN: k => (assets.get(k) || {}).n, knownPeople: () => [...knownPeople().keys()]
 };
 if (!DEMO) addEventListener("hashchange", () => location.reload());
 boot().catch(e => { console.warn(e); welcomeMsg("Raampost kon niet starten: " + (e && e.message || e)); });

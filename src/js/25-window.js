@@ -14,7 +14,7 @@ function renderWin() {
   else if (m) { text = m.text; mine = m.o === me.office; who = m.o; from = [m.name, oName(m.o)].filter(Boolean).join(" · ") + " · " + fmtTime(m.t); }
   else { text = "Hallo overkant!"; from = ""; mine = true; who = me.office; }
   $("win").classList.toggle("mine", mine);
-  paintAv($("winAv"), oName(who), who);
+  paintOffice($("winAv"), who);
   $("winText").textContent = text; $("winFrom").textContent = from;
   fitWin();
 }

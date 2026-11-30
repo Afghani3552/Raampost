@@ -21,7 +21,9 @@ function setRoster(raw) { rosterRaw = raw; roster = sanitizeRoster(raw); if (adm
 function sanitizeCfg(raw) {
   let c = {}; try { c = JSON.parse(raw.c) || {}; } catch (e) {}
   const pin = c.pin && typeof c.pin === "object" ? { text: clip(c.pin.text, 280), t: Number(c.pin.t) || 0 } : null;
-  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0 };
+  const vast = Number.isInteger(c.vast) && c.vast >= 0 && c.vast < 12 ? c.vast : -1;
+  const vastFor = typeof c.vastFor === "string" && /^[A-Za-z0-9_-]{4,12}:[a-z]{1,24}$/.test(c.vastFor) ? c.vastFor : "";
+  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0, vast, vastFor, egg: c.egg !== false };
 }
 function setCfg(raw) { cfgRaw = raw; cfg = sanitizeCfg(raw); }
 const dailyOn = () => !cfg || cfg.daily;

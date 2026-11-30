@@ -167,7 +167,7 @@ function viewResult() {
 }
 function medal(rank) { if (rank <= 3) return el("span", "medal m" + rank, String(rank)); return el("span", "rk", String(rank)); }
 function trophy() { const s = icon(I_TROPHY, "trophy"); s.setAttribute("aria-label", "Koploper"); return s; }
-function ochip(oid) { const c = el("span", "ochip", initials(oName(oid))); c.style.background = colorOf(oid); c.title = oName(oid); return c; }
+function ochip(oid) { const c = el("span", "ochip", initials(oName(oid))); const url = assetUrl("o:" + oid); if (url) setAvImg(c, url); else c.style.background = colorOf(oid); c.title = oName(oid); return c; }
 function viewBoard() {
   gTitle("Ranglijst vandaag", true);
   const b = gBody(); b.replaceChildren();
@@ -195,7 +195,7 @@ function viewBoard() {
       nm.append(ochip(x.o)); if (mine) nm.append(el("span", "youtag", "jij"));
       t.append(nm, el("span", null, x.st === "gaveup" ? "Niet gelukt" : fmtClock(x.ms) + (x.h ? " · " + x.h + (x.h === 1 ? " hint" : " hints") : "")));
       const sc = el("div", "sc", String(x.s)); sc.append(el("span", null, "punten"));
-      row.append(medal(x.rank), t, sc); list.append(row);
+      row.append(medal(x.rank), personAv(x.o, x.name), t, sc); list.append(row);
     }
   }
   b.append(list);

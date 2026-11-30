@@ -81,6 +81,7 @@ function retryNow(mid) {
 function sendText(text) {
   text = clip(text, MAX_LEN);
   if (!text) return false;
+  maybeEgg(text);
   const prob = idProblem();
   if (prob) { flashHint(prob); return false; }
   if (!nameAllowed(me.name)) { flashHint("De naam " + me.name + " is gereserveerd. Kies in Gegevens een andere naam."); return false; }
@@ -153,11 +154,13 @@ function needCheck() {
   const now = Date.now();
   if (now - lastNeedAt < 10 * 60e3) return;
   const gap = !liveAtOpen || now - liveAtOpen > CACHE_MS - 30 * 60e3;
-  if (roster && !gap) return;
+  if (roster && !gap && !incompleteAssets().length) return;
   lastNeedAt = now;
   const id = newId(); myNeeds.add(id);
   const since = liveAtOpen ? liveAtOpen - 10 * 60e3 : 0;
-  post({ k: "need", id, since, rv: roster ? roster.v : 0, cv: cfg ? cfg.v : 0, t: now }).catch(() => {});
+  /* welke afbeeldingen dit apparaat al heeft (sleutel@versie), zodat anderen alleen het ontbrekende sturen */
+  const ha = [...assets.values()].filter(a => a.d || a.n === 0).sort((x, y) => y.v - x.v).slice(0, 80).map(a => a.key + "@" + a.v);
+  post({ k: "need", id, since, rv: roster ? roster.v : 0, cv: cfg ? cfg.v : 0, ha, t: now }).catch(() => {});
 }
 function handleNeed(o, evTime) {
   if (typeof o.id !== "string" || myNeeds.has(o.id) || answered.has(o.id)) return null;
@@ -175,14 +178,20 @@ function handleNeed(o, evTime) {
     for (const d of delObjs.values()) if (d.t > since) l.push(d);
     return l;
   };
-  if (!offer().length) return null;
+  const have = new Map();
+  for (const x of Array.isArray(o.ha) ? o.ha.slice(0, 100) : []) if (typeof x === "string") { const i = x.lastIndexOf("@"); have.set(x.slice(0, i), Number(x.slice(i + 1)) || 0); }
+  const prio = k => k.startsWith("o:") ? 0 : k.startsWith("p:") ? 1 : k.startsWith("u:") ? 2 : 3;
+  const missingAssets = () => [...assets.values()].filter(a => (a.d || a.n === 0) && !((have.get(a.key) || 0) >= a.v)).sort((x, y) => prio(x.key) - prio(y.key));
+  if (!offer().length && !missingAssets().length) return null;
   const delay = (admin ? 300 : 900) + Math.random() * 3000;
   setTimeout(async () => {
     if (answered.has(o.id) || !room || limited()) return;
     answered.add(o.id); respondLog.push(Date.now());
-    for (const c of chunks(offer(), l => ({ k: "hist", re: o.id, l })).slice(0, 5)) {
-      try { await post({ k: "hist", re: o.id, l: c }); } catch (e) { break; }
-    }
+    try {
+      for (const c of chunks(offer(), l => ({ k: "hist", re: o.id, l })).slice(0, 5)) await post({ k: "hist", re: o.id, l: c });
+      let budget = 16;
+      for (const a of missingAssets()) { if (budget <= 0) break; budget -= await repostAsset(a, budget); }
+    } catch (e) {}
   }, delay);
   return null;
 }

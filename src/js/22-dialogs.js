@@ -6,6 +6,21 @@ function syncOpenDialogs() {
   if ($("portalDlg").open) fillPortal(true);
 }
 /* Naam opslaan. Een gereserveerde naam (Mustafa) lukt alleen op een apparaat met de beheersleutel. */
+function fillMyPhoto() {
+  const a = $("myAv"), url = personImg(me.office, me.name), own = !!assetUrl(personKey(me.office, me.name));
+  if (url) setAvImg(a, url); else paintOffice(a, me.office);
+  $("myAvLbl").textContent = own ? "Je eigen foto" : url ? "Standaard-avatar" : "Nog geen foto";
+  $("myAvSub").textContent = me.name ? "Zichtbaar bij je berichten en op de ranglijst." : "Vul eerst je naam in en tik op Klaar.";
+  $("myPhoto").disabled = !me.name || !!idProblem();
+  $("myPhotoDel").classList.toggle("hidden", !own);
+}
+$("myPhoto").onclick = () => {
+  const typed = clip($("myName").value, 24);
+  if (typed !== me.name && !setName(typed, $("setErr"))) return;
+  if (!me.name) return;
+  chooseImage(personKey(me.office, me.name), AVATAR_SIDE, ASSET_INLINE, true, "Profielfoto ingesteld").then(fillMyPhoto);
+};
+$("myPhotoDel").onclick = () => publishAsset(personKey(me.office, me.name), "").then(() => { flashHint("Profielfoto weggehaald", true); fillMyPhoto(); }).catch(() => flashHint("Dat lukte niet."));
 function setName(v, errEl) {
   const n = clip(v, 24);
   if (!nameAllowed(n)) {
@@ -13,7 +28,11 @@ function setName(v, errEl) {
     return false;
   }
   if (errEl) errEl.classList.add("hidden");
+  /* een eigen profielfoto verhuist mee naar de nieuwe naam */
+  const oldKey = personKey(me.office, me.name), oldData = oldKey && assets.get(oldKey) && assets.get(oldKey).d;
   me.name = n; saveMe(); store.set("rp.name", me.name);
+  const newKey = personKey(me.office, me.name);
+  if (oldData && newKey && newKey !== oldKey && !assetUrl(newKey)) publishAsset(newKey, oldData).then(() => publishAsset(oldKey, "")).catch(() => {});
   return true;
 }
 function openJoin() { $("jName").value = nameAllowed(me.name) ? me.name : ""; $("jErr").classList.add("hidden"); idCard($("joinCard"), "Vastgezet via de QR-code die je scande"); if (!$("joinDlg").open) $("joinDlg").showModal(); }
@@ -40,6 +59,7 @@ function fillSettings(keepInputs) {
     }
   }
   if (!keepInputs) { $("myName").value = me.name; $("sound").checked = !!prefs.sound; $("setErr").classList.add("hidden"); }
+  fillMyPhoto();
   const so = $("setOffices"); so.replaceChildren();
   for (const o of activeOffices()) {
     const r = el("div", "orow"); const t = el("div", "t"); const b = el("b", null, o.n);

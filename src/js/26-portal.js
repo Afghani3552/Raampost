@@ -27,6 +27,41 @@ function fillPortal(keepInputs) {
   $("pPinClear").disabled = !(cfg && cfg.pin);
   $("pSaved").textContent = admin.saved ? "· bewaard" : "· nog niet bewaard";
   $("pVer").textContent = APP_VERSION;
+  fillPool(); fillEgg();
+}
+function fillPool() {
+  const box = $("pPool"), vs = cfg ? cfg.vast : -1;
+  box.replaceChildren();
+  for (let i = 0; i < POOL_MAX; i++) {
+    const url = assetUrl("p:" + i); if (!url) continue;
+    const b = el("button", vs === i ? "vast" : ""); b.type = "button";
+    b.style.backgroundImage = 'url("' + url + '")';
+    b.setAttribute("aria-label", "Standaard-avatar " + (i + 1) + (vs === i ? ", vast" : ""));
+    b.onclick = () => poolMenu(i); box.append(b);
+  }
+  const free = [...Array(POOL_MAX).keys()].find(i => !assetUrl("p:" + i));
+  if (free !== undefined) {
+    const add = el("button", "add", "+"); add.type = "button"; add.setAttribute("aria-label", "Standaard-avatar toevoegen");
+    add.onclick = () => chooseImage("p:" + free, AVATAR_SIDE, ASSET_INLINE, true, "Standaard-avatar toegevoegd").then(() => fillPortal(true));
+    box.append(add);
+  }
+  const vn = vastName();
+  $("pVastInfo").textContent = vastSlot() < 0 ? "Nog geen vaste avatar." : vn ? "De vaste avatar gaat nu naar " + vn + "." : "De vaste avatar gaat naar iemand zodra er iemand zonder eigen foto in het gesprek is.";
+  $("pVastReroll").classList.toggle("hidden", vastSlot() < 0);
+}
+function poolMenu(i) {
+  const vs = cfg ? cfg.vast : -1;
+  sheet("Standaard-avatar " + (i + 1), [
+    [vs === i ? "Niet meer vast" : "Vastzetten: krijgt altijd iemand", "", () => portalDo(vs === i ? "Vaste avatar losgemaakt" : "Vaste avatar ingesteld", async () => { await publishCfg(vs === i ? { vast: -1, vastFor: "" } : { vast: i, vastFor: "" }); if (vs !== i) await ensureVast(true); })],
+    ["Vervangen", "", () => chooseImage("p:" + i, AVATAR_SIDE, ASSET_INLINE, true, "Avatar vervangen").then(() => fillPortal(true))],
+    ["Verwijderen", "red", () => portalDo("Avatar verwijderd", async () => { await publishAsset("p:" + i, ""); if (vs === i) await publishCfg({ vast: -1, vastFor: "" }); })]
+  ]);
+}
+function fillEgg() {
+  const t = $("pEggThumb"), url = assetUrl("egg");
+  t.style.backgroundImage = url ? 'url("' + url + '")' : ""; t.textContent = url ? "" : "🎉";
+  $("pEggDel").disabled = !url;
+  $("pEgg").checked = !cfg || cfg.egg;
 }
 async function portalDo(label, fn) {
   try { await fn(); flashHint(label, true); }
@@ -34,6 +69,11 @@ async function portalDo(label, fn) {
   if ($("portalDlg").open) fillPortal(true);
 }
 $("portalX").onclick = () => $("portalDlg").close();
+$("pVastReroll").onclick = () => portalDo("De vaste avatar gaat naar iemand anders", () => ensureVast(true));
+$("pEggPick").onclick = () => chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(() => fillPortal(true));
+$("pEggDel").onclick = () => portalDo("Foto weggehaald", () => publishAsset("egg", ""));
+$("pEggTry").onclick = () => { $("portalDlg").close(); playEgg(); };
+$("pEgg").onchange = () => { const on = $("pEgg").checked; portalDo(on ? "Easter egg staat aan" : "Easter egg staat uit", () => publishCfg({ egg: on })); };
 $("pAdd").onclick = async () => {
   const n = await ask("Kantoor toevoegen", "Hoe heet het nieuwe kantoor? Het krijgt een eigen QR-code.", "", "Toevoegen");
   if (!n) return;

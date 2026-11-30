@@ -116,6 +116,12 @@
       <label class="lbl" for="myName">Je naam (mag leeg)</label>
       <input type="text" id="myName" maxlength="24" placeholder="Bijv. Sanne" autocomplete="nickname">
       <p class="note err hidden" id="setErr" role="alert"></p>
+      <div class="sect">Profielfoto</div>
+      <div class="photorow">
+        <div class="av" id="myAv" aria-hidden="true"></div>
+        <div class="t"><b id="myAvLbl">Standaard-avatar</b><span id="myAvSub">Zichtbaar bij je berichten en op de ranglijst.</span></div>
+      </div>
+      <div class="pact"><button class="mini blue" id="myPhoto" type="button">Foto kiezen</button><button class="mini" id="myPhotoDel" type="button">Weghalen</button></div>
       <label class="sw">Geluid bij nieuwe berichten<input type="checkbox" id="sound"></label>
       <div id="setOffWrap"><div class="sect">In dit gesprek</div>
       <div id="setOffices"></div></div>
@@ -163,6 +169,18 @@
     <input type="text" id="pTitle" maxlength="40" placeholder="Bijv. Raampost Zuidas">
     <div class="pact"><button class="mini blue" id="pTitleSave" type="button">Naam opslaan</button></div>
     <label class="sw">Dagelijkse uitdaging voor iedereen<input type="checkbox" id="pDaily"></label>
+    <div class="sect">Standaard-avatars</div>
+    <p class="note">Wie zelf geen profielfoto kiest, krijgt een van deze avatars. Tik op een avatar om hem vast te zetten: de vaste avatar krijgt altijd iemand.</p>
+    <div class="pool" id="pPool"></div>
+    <p class="note" id="pVastInfo"></p>
+    <div class="pact"><button class="mini" id="pVastReroll" type="button">Vaste avatar naar iemand anders</button></div>
+    <div class="sect">Easter egg</div>
+    <div class="photorow">
+      <div class="eggthumb" id="pEggThumb" aria-hidden="true"></div>
+      <div class="t"><b>Typ "kk zooi" in de chat</b><span>Deze foto met confetti, en Cheerio van Justen de Wildt op de achtergrond.</span></div>
+    </div>
+    <div class="pact"><button class="mini blue" id="pEggPick" type="button">Foto kiezen</button><button class="mini" id="pEggDel" type="button">Weghalen</button><button class="mini" id="pEggTry" type="button">Probeer uit</button></div>
+    <label class="sw">Easter egg aan<input type="checkbox" id="pEgg"></label>
     <div class="sect">Moderatie</div>
     <p class="note">Een los bericht verwijder je door het ingedrukt te houden (of rechts te klikken) en "Verwijderen voor iedereen" te kiezen.</p>
     <div class="pact"><button class="mini red" id="pClear" type="button">Alle berichten wissen voor iedereen</button></div>
@@ -175,6 +193,17 @@
     <p class="note">De naam Mustafa is gereserveerd. Berichten met die naam tellen alleen als ze ook met de beheersleutel zijn ondertekend. Versie <span id="pVer"></span>.</p>
   </div>
 </dialog>
+
+<!-- Easter egg -->
+<div id="egg" class="hidden">
+  <canvas id="eggFx" aria-hidden="true"></canvas>
+  <figure id="eggPic"><img id="eggImg" alt="Easter egg"><figcaption>Cheerio!</figcaption></figure>
+</div>
+<div id="eggMusic" class="hidden" role="region" aria-label="Muziek: Cheerio van Justen de Wildt">
+  <div class="em-top"><span>&#9835; Cheerio &middot; Justen de Wildt</span><button class="ib x" id="eggStop" type="button" aria-label="Muziek stoppen"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="eggPlayer"></div>
+</div>
+<input type="file" id="filePick" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
 
 <!-- Office QR -->
 <dialog id="qrDlg">

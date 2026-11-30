@@ -18,6 +18,8 @@ function fillOfficeRows(box) {
 }
 function officeMenu(o) {
   sheet(o.n, [
+    ["Logo kiezen", "", () => chooseImage("o:" + o.id, 96, ASSET_INLINE, true, "Logo van " + o.n + " ingesteld").then(refreshAdminViews)],
+    ...(assetUrl("o:" + o.id) ? [["Logo weghalen", "", () => publishAsset("o:" + o.id, "").then(refreshAdminViews).catch(() => flashHint("Dat lukte niet."))]] : []),
     ["Naam wijzigen", "", async () => { const n = await ask("Naam wijzigen", "Nieuwe naam voor dit kantoor.", o.n, "Opslaan"); if (n && n !== o.n) { await renameOffice(o.id, n); refreshAdminViews(); } }],
     ["Nieuwe QR-code maken", "", async () => { if (!confirm("Nieuwe QR-code maken voor " + o.n + "? De oude code werkt daarna niet meer. Iedereen van dit kantoor moet de nieuwe code scannen.")) return; await rotateOffice(o.id); openOfficeQr(o.id, true); }],
     ["Kantoor verwijderen", "red", async () => {

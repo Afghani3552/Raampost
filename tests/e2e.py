@@ -128,6 +128,32 @@ async def scan_qr(pg, sel="#qrBox"):
 async def api(pg, expr):
     return await pg.evaluate("(() => { const a = window.__RP_TEST__.api; return " + expr + "; })()")
 
+def make_images():
+    from PIL import ImageDraw
+    paths = {}
+    def sq(name, color, text):
+        im = Image.new("RGB", (300, 300), color); d = ImageDraw.Draw(im)
+        d.ellipse((60, 60, 240, 240), fill=(255, 255, 255)); d.text((135, 140), text, fill=(0, 0, 0))
+        fn = os.path.join(OUT, name + ".png"); im.save(fn); paths[name] = fn
+    sq("logoA", (220, 40, 60), "A"); sq("personB", (30, 120, 220), "S"); sq("pool1", (240, 180, 0), "1"); sq("pool2", (20, 160, 90), "2")
+    # 'foto' met verloop en vormen: groot genoeg om in meerdere stukken te gaan
+    im = Image.new("RGB", (900, 700)); d = ImageDraw.Draw(im)
+    for y in range(700):
+        d.line([(0, y), (900, y)], fill=(int(255 * y / 700), 90, int(255 * (1 - y / 700))))
+    for i in range(140):
+        x, y, r = random.randint(0, 900), random.randint(0, 700), random.randint(4, 40)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)))
+    fn = os.path.join(OUT, "egg.jpg"); im.save(fn, quality=92); paths["egg"] = fn
+    return paths
+
+async def pick(pg, click, path):
+    async with pg.expect_file_chooser() as fc:
+        await click()
+    await (await fc.value).set_files(path)
+
+async def av_url(pg, sel):
+    return await pg.evaluate("s => { const e = document.querySelector(s); return e ? e.style.background : ''; }", sel)
+
 async def join(pg, link, name):
     await pg.goto(link)
     await pg.wait_for_selector("#joinDlg[open]", timeout=10000)
@@ -213,6 +239,63 @@ async def main():
         check("dagelijkse uitdaging verdwijnt bij B", await until(lambda: B.evaluate("document.getElementById('daily').classList.contains('hidden')")))
         check("B ziet de nieuwe kantoornaam", await until(lambda: api(B, "a.roster.offices.some(o => o.n === 'Kantoor B2')")))
 
+        print("Logo's, profielfoto's en standaard-avatars")
+        imgs = make_images()
+        for c in (ctxA, ctxB): await c.route("**/*youtube*/**", lambda r: r.abort())
+        idA = await api(A, "a.me.office")
+        await A.click("#qrBtn")
+        await A.locator("#pOffices .orow").nth(0).locator("button.ib").click()
+        await pick(A, lambda: A.click("#sheetList button:has-text('Logo kiezen')"), imgs["logoA"])
+        check("logo van Kantoor A komt aan bij B", await until(lambda: api(B, f"!!a.assetUrl('o:{idA}')")))
+        check("B ziet het logo in de kop van het gesprek", await until(lambda: _contains_av(B, "#hAvWrap .av", "data:image/jpeg")))
+        await A.click("#portalX")
+        await B.click("#setBtn")
+        await pick(B, lambda: B.click("#myPhoto"), imgs["personB"])
+        keyB = f"u:{oidB}:sanne"
+        check("profielfoto van B komt aan bij A", await until(lambda: api(A, f"!!a.assetUrl('{keyB}')")))
+        await B.click("#setX")
+        await send(B, "met foto")
+        await has_text(A, "met foto")
+        urlB = await api(A, f"a.assetUrl('{keyB}')")
+        check("A ziet B's foto naast B's berichten", await until(lambda: _row_av(A, "met foto", urlB[:60])))
+        await A.click("#qrBtn")
+        await pick(A, lambda: A.click("#pPool button.add"), imgs["pool1"])
+        await until(lambda: A.locator("#pPool button:not(.add)").count())
+        await pick(A, lambda: A.click("#pPool button.add"), imgs["pool2"])
+        check("twee standaard-avatars in het portaal", await until(lambda: _count(A, "#pPool button:not(.add)", 2)))
+        await A.locator("#pPool button:not(.add)").nth(0).click()
+        await A.click("#sheetList button:has-text('Vastzetten')")
+        check("vaste avatar is aan iemand gegeven", await until(lambda: api(B, "!!(a.cfg && a.cfg.vast === 0 && a.cfg.vastFor)")))
+        vastFor = await api(B, "a.cfg.vastFor")
+        o_, n_ = vastFor.split(":")
+        check("die persoon heeft zelf geen foto", not await api(B, f"!!a.assetUrl('u:{vastFor}')"))
+        check("bij B krijgt die persoon de vaste avatar", await until(lambda: api(B, f"a.personImg('{o_}', '{n_}') === a.assetUrl('p:0')")))
+        check("de vaste avatar staat in het portaal bij de juiste persoon", "gaat nu naar" in await A.inner_text("#pVastInfo"))
+        others = [p for p in await api(B, "a.knownPeople()") if p != vastFor and p != f"{oidB}:sanne"]
+        check("anderen zonder foto krijgen de andere standaard-avatar", others and all([await api(B, f"a.personImg('{p.split(':')[0]}', '{p.split(':')[1]}') === a.assetUrl('p:1')") for p in others]), str(others))
+        check("eigen foto gaat voor standaard-avatar", await api(A, f"a.personImg('{oidB}', 'Sanne') === a.assetUrl('{keyB}')"))
+
+        print("Easter egg")
+        await pick(A, lambda: A.click("#pEggPick"), imgs["egg"])
+        check("foto voor de easter egg gaat in meerdere stukken", await until(lambda: api(A, "a.assetN('egg') > 1")), str(await api(A, "a.assetN('egg')")))
+        eggA = await api(A, "a.assetUrl('egg')")
+        check("B krijgt de volledige foto", await until(lambda: api(B, "a.assetUrl('egg') === " + json.dumps(eggA))))
+        await A.click("#portalX")
+        await send(B, "Wat een KK ZOOI dit")
+        check("B ziet de foto", await until(lambda: B.evaluate("!document.getElementById('egg').classList.contains('hidden') && document.getElementById('eggImg').src.startsWith('data:image/jpeg')")))
+        check("B speelt Cheerio af via YouTube", await until(lambda: B.evaluate("(document.querySelector('#eggPlayer iframe') || {}).src && document.querySelector('#eggPlayer iframe').src.includes('2V2hojY06xY')")))
+        check("A krijgt de easter egg ook bij ontvangst", await until(lambda: A.evaluate("!document.getElementById('egg').classList.contains('hidden')")))
+        await B.click("#egg"); await B.click("#eggStop")
+        check("stoppen haalt de speler weg", await B.evaluate("!document.querySelector('#eggPlayer iframe') && document.getElementById('eggMusic').classList.contains('hidden')"))
+        await A.evaluate("document.getElementById('egg').click(); document.getElementById('eggStop').click()")
+        await A.click("#qrBtn"); await A.uncheck("#pEgg"); await A.click("#portalX")
+        await until(lambda: api(B, "a.cfg && a.cfg.egg === false"))
+        await send(B, "kk zooi")
+        await asyncio.sleep(1.5)
+        check("uitgezet: geen easter egg meer", await B.evaluate("document.getElementById('egg').classList.contains('hidden')"))
+        await A.click("#qrBtn"); await A.check("#pEgg"); await A.click("#portalX")
+        await until(lambda: api(B, "a.cfg && a.cfg.egg === true"))
+
         print("Nieuw apparaat krijgt de laatste kantorenlijst")
         ctxC, C = await device(browser, ntfy, "C")
         await join(C, linkB, "Chris")
@@ -261,6 +344,8 @@ async def main():
         await join(E, linkB, "Eva")
         check("nieuw apparaat krijgt de kantorenlijst van een ander apparaat", await until(lambda: api(E, "!!a.roster && a.roster.v === 3"), 20))
         check("nieuw apparaat krijgt oude berichten van een ander apparaat", await has_text(E, "Hallo B", 20))
+        check("nieuw apparaat krijgt logo, profielfoto en standaard-avatars", await until(lambda: api(E, f"!!(a.assetUrl('o:{idA}') && a.assetUrl('{keyB}') && a.assetUrl('p:0') && a.assetUrl('p:1'))"), 20))
+        check("nieuw apparaat krijgt de easter-egg-foto", await until(lambda: api(E, "!!a.assetUrl('egg')"), 20))
         await B.evaluate(f"localStorage.setItem('rp3.live.{topic}', String(Date.now() - 13 * 3600e3))")
         await B.close()
         await send(A, "terwijl B weg was")
@@ -308,11 +393,14 @@ async def main():
         print("Voorbeeldversie (demo)")
         ctxX, X = await device(browser, ntfy, "demo", mock=False)
         real = []
-        X.on("request", lambda r: real.append(r.url) if "ntfy.sh" in r.url else None)
+        X.on("request", lambda r: real.append(r.url) if ("ntfy.sh" in r.url or "youtube" in r.url) else None)
         await X.goto(BASE + "demo.html")
         check("demo toont het voorbeeldgesprek", await has_text(X, "Hallo overkant", 10))
         check("demo doet geen verzoeken naar buiten", not real, ", ".join(real[:3]))
         check("demo toont het eigen bericht van Mustafa", await has_text(X, "Zin in koffie"))
+        await send(X, "kk zooi")
+        check("demo toont de easter egg zonder YouTube", await until(lambda: X.evaluate("!document.getElementById('egg').classList.contains('hidden') && !document.querySelector('#eggPlayer iframe') && !!document.querySelector('#eggPlayer .demo')")))
+        await X.click("#egg"); await X.click("#eggStop")
         await X.click("#qrBtn")
         check("demo opent het beheerportaal", await until(lambda: X.evaluate("document.getElementById('portalDlg').open")))
 
@@ -378,6 +466,11 @@ async def main():
         sys.exit(1)
 
 
+async def _contains_av(pg, sel, val): return val in await av_url(pg, sel)
+async def _count(pg, sel, n): return await pg.locator(sel).count() == n
+async def _row_av(pg, text, prefix):
+    return await pg.evaluate("""([t, p]) => { const rows = [...document.querySelectorAll('#list .row.theirs')].filter(r => r.textContent.includes(t));
+      const r = rows[rows.length - 1]; const av = r && r.querySelector('.av'); return !!av && av.style.background.includes(p.slice(0, 60)); }""", [text, prefix])
 async def _eq(pg, sel, val): return (await pg.inner_text(sel)).strip() == val
 async def _in(pg, sel, val): return val.lower() in (await pg.inner_text(sel)).lower()
 async def _not_in(pg, sel, val): return val not in await pg.inner_text(sel)

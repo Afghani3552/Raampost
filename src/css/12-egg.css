@@ -1,0 +1,16 @@
+/* easter egg */
+#egg{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(0,0,0,.5);cursor:pointer;animation:eggIn .25s ease-out}
+#eggFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#eggPic{position:relative;margin:0;display:grid;justify-items:center;gap:14px;animation:eggPop .6s cubic-bezier(.2,1.4,.4,1)}
+#eggImg{display:block;width:min(72vw,340px);height:auto;max-height:58vh;object-fit:contain;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff}
+#eggPic figcaption{font-size:30px;font-weight:800;color:#fff;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#eggPic.noimg #eggImg{display:none}
+#eggPic.noimg::before{content:"\1F389";font-size:120px;line-height:1}
+@keyframes eggPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes eggIn{from{opacity:0}to{opacity:1}}
+#eggMusic{position:fixed;right:12px;bottom:84px;z-index:1001;width:356px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+#eggMusic .em-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;font-size:13px;font-weight:600}
+#eggPlayer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+#eggPlayer .demo{padding:12px;font-size:13px;color:var(--mut)}
+@media (max-width:600px){#egg{padding-bottom:250px;box-sizing:border-box}}
+@media (prefers-reduced-motion: reduce){#eggPic,#egg{animation:none}}

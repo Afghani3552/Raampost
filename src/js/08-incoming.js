@@ -53,6 +53,8 @@ async function processObj(o, evTime) {
   if (o.k === "roster") return handleRoster(o, evTime);
   if (o.k === "cfg") return handleCfg(o, evTime);
   if (o.k === "need") return handleNeed(o, evTime);
+  if (o.k === "asset") return handleAsset(o, evTime);
+  if (o.k === "ach") return handleChunk(o);
   if (o.k === "hist" || o.k === "scores") {
     const l = o.k === "hist" ? o.l : o.l;
     if (!Array.isArray(l) || l.length > 80) return null;
@@ -118,6 +120,8 @@ async function handleEvent(data) {
 }
 function afterChange(r) {
   if (r.msg && r.msg.o !== me.office && r.msg.t > connectedAt - 15000) notify();
+  if (r.msg && r.msg.t > connectedAt - 15000 && Date.now() - r.msg.t < 120e3) maybeEgg(r.msg.text);
+  if (r.asset || r.msg || r.cfg) setTimeout(() => ensureVast(false), 1500);
   if (r.score) persistScores();
   persist(); scheduleRender();
 }
