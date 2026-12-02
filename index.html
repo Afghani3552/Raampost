@@ -615,6 +615,9 @@ textarea:disabled{cursor:not-allowed}
       <div class="t"><b>Typ "kk zooi" in de chat</b><span>Deze foto met confetti, en een fragment van Cheerio van Justen de Wildt via Spotify.</span></div>
     </div>
     <div class="pact"><button class="mini blue" id="pEggPick" type="button">Foto kiezen</button><button class="mini" id="pEggDel" type="button">Weghalen</button><button class="mini" id="pEggTry" type="button">Probeer uit</button></div>
+    <label class="lbl" for="pEggStart">Muziek begint op seconde (van het Spotify-fragment, 0 tot 25)</label>
+    <input type="number" id="pEggStart" min="0" max="25" step="1" inputmode="numeric">
+    <div class="pact"><button class="mini blue" id="pEggStartSave" type="button">Opslaan en proberen</button></div>
     <label class="sw">Easter egg aan<input type="checkbox" id="pEgg"></label>
     <div class="sect">Moderatie</div>
     <p class="note">Een los bericht verwijder je door het ingedrukt te houden (of rechts te klikken) en "Verwijderen voor iedereen" te kiezen.</p>
@@ -739,7 +742,7 @@ var ChessLib=(()=>{var ue=Object.defineProperty;var ts=Object.getOwnPropertyDesc
 /* ---------- configuratie ---------- */
 const SERVER = "https://ntfy.sh";
 const DEMO = false;
-const APP_VERSION = "v31c0c846";
+const APP_VERSION = "v434d67cc";
 /* V1: zodra de app op een eigen adres staat (bijv. https://raampost.pages.dev/), vul je dat hier in.
    Oude adressen sturen bezoekers dan door, inclusief hun kantoor- en beheersleutel. */
 const CANONICAL_URL = "";
@@ -937,7 +940,8 @@ function sanitizeCfg(raw) {
   const pin = c.pin && typeof c.pin === "object" ? { text: clip(c.pin.text, 280), t: Number(c.pin.t) || 0 } : null;
   const vast = Number.isInteger(c.vast) && c.vast >= 0 && c.vast < 12 ? c.vast : -1;
   const vastFor = typeof c.vastFor === "string" && /^[A-Za-z0-9_-]{4,12}:[a-z]{1,24}$/.test(c.vastFor) ? c.vastFor : "";
-  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0, vast, vastFor, egg: c.egg !== false };
+  return { v: Number(raw.v), title: clip(c.title, 40), pin: pin && pin.text ? pin : null, daily: c.daily !== false, clr: Number(c.clr) || 0, vast, vastFor, egg: c.egg !== false,
+    eggStart: Number.isInteger(c.eggStart) && c.eggStart >= 0 && c.eggStart <= 25 ? c.eggStart : 3 };
 }
 function setCfg(raw) { cfgRaw = raw; cfg = sanitizeCfg(raw); }
 const dailyOn = () => !cfg || cfg.daily;
@@ -1395,7 +1399,7 @@ async function publishRoster(list) {
   queue(r);
 }
 async function publishCfg(patch) {
-  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr, vast: cfg.vast, vastFor: cfg.vastFor, egg: cfg.egg } : { title: "", pin: null, daily: true, clr: 0, vast: -1, vastFor: "", egg: true };
+  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr, vast: cfg.vast, vastFor: cfg.vastFor, egg: cfg.egg, eggStart: cfg.eggStart } : { title: "", pin: null, daily: true, clr: 0, vast: -1, vastFor: "", egg: true, eggStart: 3 };
   const next = { ...cur, ...patch };
   const c = { k: "cfg", v: (cfg ? cfg.v : 0) + 1, t: Date.now(), a: admin.key.pub, c: JSON.stringify(next) };
   c.sig = await signArr(admin.key.priv, cfgArr(c));
@@ -1967,6 +1971,7 @@ function fillEgg() {
   t.style.backgroundImage = url ? 'url("' + url + '")' : ""; t.textContent = url ? "" : "🎉";
   $("pEggDel").disabled = !url;
   $("pEgg").checked = !cfg || cfg.egg;
+  if (document.activeElement !== $("pEggStart")) $("pEggStart").value = cfg ? cfg.eggStart : 3;
 }
 async function portalDo(label, fn) {
   try { await fn(); flashHint(label, true); }
@@ -1977,6 +1982,11 @@ $("portalX").onclick = () => $("portalDlg").close();
 $("pVastReroll").onclick = () => portalDo("De vaste avatar gaat naar iemand anders", () => ensureVast(true));
 $("pEggPick").onclick = () => chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(() => fillPortal(true));
 $("pEggDel").onclick = () => portalDo("Foto weggehaald", () => publishAsset("egg", ""));
+$("pEggStartSave").onclick = () => {
+  const v = Math.round(Number($("pEggStart").value));
+  if (!Number.isFinite(v) || v < 0 || v > 25) { flashHint("Kies een seconde van 0 tot 25."); return; }
+  portalDo("Muziek begint nu op seconde " + v, async () => { await publishCfg({ eggStart: v }); stopMusic(); $("portalDlg").close(); playEgg(); });
+};
 $("pEggTry").onclick = () => { $("portalDlg").close(); playEgg(); };
 $("pEgg").onchange = () => { const on = $("pEgg").checked; portalDo(on ? "Easter egg staat aan" : "Easter egg staat uit", () => publishCfg({ egg: on })); };
 $("pAdd").onclick = async () => {
@@ -2301,7 +2311,7 @@ function startMusic() {
       /* 3 seconden later beginnen, zodat het fragment meteen bij het refrein zit */
       let skipped = false;
       c.addListener("playback_started", () => {
-        if (!skipped) { skipped = true; try { c.seek(EGG_START_S); } catch (e) {} }
+        if (!skipped) { skipped = true; try { const st = cfg ? cfg.eggStart : EGG_START_S; if (st > 0) c.seek(st); } catch (e) {} }
         clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, EGG_MAX_MS + 500);
       });
       c.addListener("playback_update", e => { const d = e && e.data; if (d && d.duration && !d.isPaused && d.position >= d.duration - 250) { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 800); } });

@@ -62,6 +62,7 @@ function fillEgg() {
   t.style.backgroundImage = url ? 'url("' + url + '")' : ""; t.textContent = url ? "" : "🎉";
   $("pEggDel").disabled = !url;
   $("pEgg").checked = !cfg || cfg.egg;
+  if (document.activeElement !== $("pEggStart")) $("pEggStart").value = cfg ? cfg.eggStart : 3;
 }
 async function portalDo(label, fn) {
   try { await fn(); flashHint(label, true); }
@@ -72,6 +73,11 @@ $("portalX").onclick = () => $("portalDlg").close();
 $("pVastReroll").onclick = () => portalDo("De vaste avatar gaat naar iemand anders", () => ensureVast(true));
 $("pEggPick").onclick = () => chooseImage("egg", 360, ASSET_CHUNK * 7, false, "Foto voor de easter egg ingesteld").then(() => fillPortal(true));
 $("pEggDel").onclick = () => portalDo("Foto weggehaald", () => publishAsset("egg", ""));
+$("pEggStartSave").onclick = () => {
+  const v = Math.round(Number($("pEggStart").value));
+  if (!Number.isFinite(v) || v < 0 || v > 25) { flashHint("Kies een seconde van 0 tot 25."); return; }
+  portalDo("Muziek begint nu op seconde " + v, async () => { await publishCfg({ eggStart: v }); stopMusic(); $("portalDlg").close(); playEgg(); });
+};
 $("pEggTry").onclick = () => { $("portalDlg").close(); playEgg(); };
 $("pEgg").onchange = () => { const on = $("pEgg").checked; portalDo(on ? "Easter egg staat aan" : "Easter egg staat uit", () => publishCfg({ egg: on })); };
 $("pAdd").onclick = async () => {

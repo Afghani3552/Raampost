@@ -77,7 +77,7 @@ function startMusic() {
       /* 3 seconden later beginnen, zodat het fragment meteen bij het refrein zit */
       let skipped = false;
       c.addListener("playback_started", () => {
-        if (!skipped) { skipped = true; try { c.seek(EGG_START_S); } catch (e) {} }
+        if (!skipped) { skipped = true; try { const st = cfg ? cfg.eggStart : EGG_START_S; if (st > 0) c.seek(st); } catch (e) {} }
         clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, EGG_MAX_MS + 500);
       });
       c.addListener("playback_update", e => { const d = e && e.data; if (d && d.duration && !d.isPaused && d.position >= d.duration - 250) { clearTimeout(eggMusicTimer); eggMusicTimer = setTimeout(stopMusic, 800); } });

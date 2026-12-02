@@ -7,7 +7,7 @@ async function publishRoster(list) {
   queue(r);
 }
 async function publishCfg(patch) {
-  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr, vast: cfg.vast, vastFor: cfg.vastFor, egg: cfg.egg } : { title: "", pin: null, daily: true, clr: 0, vast: -1, vastFor: "", egg: true };
+  const cur = cfg ? { title: cfg.title, pin: cfg.pin, daily: cfg.daily, clr: cfg.clr, vast: cfg.vast, vastFor: cfg.vastFor, egg: cfg.egg, eggStart: cfg.eggStart } : { title: "", pin: null, daily: true, clr: 0, vast: -1, vastFor: "", egg: true, eggStart: 3 };
   const next = { ...cur, ...patch };
   const c = { k: "cfg", v: (cfg ? cfg.v : 0) + 1, t: Date.now(), a: admin.key.pub, c: JSON.stringify(next) };
   c.sig = await signArr(admin.key.priv, cfgArr(c));
